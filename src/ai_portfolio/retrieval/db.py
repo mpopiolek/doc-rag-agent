@@ -5,8 +5,47 @@ from pathlib import Path
 
 import sqlite_vec
 
+from ai_portfolio.retrieval.models import IndexNotReadyError
+
 EMBEDDING_DIM = 1536
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[3] / ".data" / "retrieval.db"
+
+
+def _configure_connection(conn: sqlite3.Connection) -> None:
+    conn.row_factory = sqlite3.Row
+    conn.enable_load_extension(True)
+    sqlite_vec.load(conn)
+    conn.enable_load_extension(False)
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA synchronous = NORMAL")
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 5000")
+    conn.commit()
+
+
+def require_ready(conn: sqlite3.Connection) -> None:
+    try:
+        count = conn.execute("SELECT COUNT(*) AS n FROM documents").fetchone()["n"]
+    except sqlite3.OperationalError as exc:
+        raise IndexNotReadyError("Retrieval index is not ready") from exc
+    if count == 0:
+        raise IndexNotReadyError("Retrieval index is not ready")
+
+
+def connect_ready_db(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
+    """Open an existing index. Does not create a missing database file."""
+    path = Path(db_path)
+    if not path.is_file():
+        raise IndexNotReadyError("Retrieval index is not ready")
+
+    conn = sqlite3.connect(str(path), check_same_thread=False)
+    _configure_connection(conn)
+    try:
+        require_ready(conn)
+    except IndexNotReadyError:
+        conn.close()
+        raise
+    return conn
 
 
 def init_db(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
@@ -15,17 +54,7 @@ def init_db(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
 
     conn = sqlite3.connect(str(path), check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-
-    conn.enable_load_extension(True)
-    sqlite_vec.load(conn)
-    conn.enable_load_extension(False)
-
-    conn.execute("PRAGMA journal_mode = WAL")
-    conn.execute("PRAGMA synchronous = NORMAL")
-    conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA busy_timeout = 5000")
-    conn.commit()
+    _configure_connection(conn)
 
     conn.executescript(
         f"""

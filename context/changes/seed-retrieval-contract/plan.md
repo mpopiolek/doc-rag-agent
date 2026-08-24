@@ -254,27 +254,27 @@ Greenfield: brak danych produkcyjnych. Plik `.data/retrieval.db` wolno skasować
 
 #### Automatyczne
 
-- [x] 2.1 Test: dwukrotne indeksowanie tego samego hasha nie duplikuje wierszy documents
-- [x] 2.2 Test: zmiana treści pliku zmienia hash i nadpisuje chunki (brak wiszących wierszy w chunks_vec)
-- [x] 2.3 Skrypt indeksu kończy się kodem 0 na ścieżce z mockowanym embedderem
+- [x] 2.1 Test: dwukrotne indeksowanie tego samego hasha nie duplikuje wierszy documents — cd0d251
+- [x] 2.2 Test: zmiana treści pliku zmienia hash i nadpisuje chunki (brak wiszących wierszy w chunks_vec) — cd0d251
+- [x] 2.3 Skrypt indeksu kończy się kodem 0 na ścieżce z mockowanym embedderem — cd0d251
 
 #### Ręczne
 
-- [x] 2.4 Po opcjonalnym indeksie z kluczem API plik .data/retrieval.db istnieje i jest poza gitem
+- [x] 2.4 Po opcjonalnym indeksie z kluczem API plik .data/retrieval.db istnieje i jest poza gitem — cd0d251
 
 ### Faza 3: Kontrakt search i read oraz awarie
 
 #### Automatyczne
 
-- [ ] 3.1 Test: brak pliku DB → IndexNotReadyError
-- [ ] 3.2 Test: pusta baza documents → IndexNotReadyError
-- [ ] 3.3 Test: indeks jest, query bez sensu → pusta lista
-- [ ] 3.4 Test: embedder rzuca → wyniki wyłącznie z FTS
-- [ ] 3.5 Test: read złotego zakresu zgadza się z plikiem; zły basename → błąd odczytu
+- [x] 3.1 Test: brak pliku DB → IndexNotReadyError
+- [x] 3.2 Test: pusta baza documents → IndexNotReadyError
+- [x] 3.3 Test: indeks jest, query bez sensu → pusta lista
+- [x] 3.4 Test: embedder rzuca → wyniki wyłącznie z FTS
+- [x] 3.5 Test: read złotego zakresu zgadza się z plikiem; zły basename → błąd odczytu
 
 #### Ręczne
 
-- [ ] 3.6 Smoke REPL: search na pytaniu z PRD zwraca source złotego pliku
+- [x] 3.6 Smoke REPL: search na pytaniu z PRD zwraca source złotego pliku
 
 ### Faza 4: Testy kontraktu na złotym pytaniu
 

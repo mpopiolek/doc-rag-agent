@@ -1,3 +1,13 @@
 from ai_portfolio.retrieval.chunking import Chunk, chunk_document
+from ai_portfolio.retrieval.models import Hit, IndexNotReadyError, SeedReadError
+from ai_portfolio.retrieval.search import read, search
 
-__all__ = ["Chunk", "chunk_document"]
+__all__ = [
+    "Chunk",
+    "Hit",
+    "IndexNotReadyError",
+    "SeedReadError",
+    "chunk_document",
+    "read",
+    "search",
+]
