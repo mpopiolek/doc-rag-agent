@@ -243,24 +243,24 @@ Greenfield: brak danych produkcyjnych. Plik `.data/retrieval.db` wolno skasować
 
 #### Automatyczne
 
-- [x] 1.1 Test jednostkowy: dla fixture z overlapem content == text[start:end] dla każdego chunka; zakresy rosną; overlap dozwolony
-- [x] 1.2 W data/seed/ leżą 2–3 pliki .md; złoty plik zawiera nazwę pola/ścieżki w akapicie o statusie skierowania
+- [x] 1.1 Test jednostkowy: dla fixture z overlapem content == text[start:end] dla każdego chunka; zakresy rosną; overlap dozwolony — e7480bf
+- [x] 1.2 W data/seed/ leżą 2–3 pliki .md; złoty plik zawiera nazwę pola/ścieżki w akapicie o statusie skierowania — e7480bf
 
 #### Ręczne
 
-- [x] 1.3 Otwarcie złotego pliku: akapit da się wskazać jako cytat do pytania z PRD; zero danych pacjenta
+- [x] 1.3 Otwarcie złotego pliku: akapit da się wskazać jako cytat do pytania z PRD; zero danych pacjenta — e7480bf
 
 ### Faza 2: Schema, indeks, embeddingi
 
 #### Automatyczne
 
-- [ ] 2.1 Test: dwukrotne indeksowanie tego samego hasha nie duplikuje wierszy documents
-- [ ] 2.2 Test: zmiana treści pliku zmienia hash i nadpisuje chunki (brak wiszących wierszy w chunks_vec)
-- [ ] 2.3 Skrypt indeksu kończy się kodem 0 na ścieżce z mockowanym embedderem
+- [x] 2.1 Test: dwukrotne indeksowanie tego samego hasha nie duplikuje wierszy documents
+- [x] 2.2 Test: zmiana treści pliku zmienia hash i nadpisuje chunki (brak wiszących wierszy w chunks_vec)
+- [x] 2.3 Skrypt indeksu kończy się kodem 0 na ścieżce z mockowanym embedderem
 
 #### Ręczne
 
-- [ ] 2.4 Po opcjonalnym indeksie z kluczem API plik .data/retrieval.db istnieje i jest poza gitem
+- [x] 2.4 Po opcjonalnym indeksie z kluczem API plik .data/retrieval.db istnieje i jest poza gitem
 
 ### Faza 3: Kontrakt search i read oraz awarie
 
