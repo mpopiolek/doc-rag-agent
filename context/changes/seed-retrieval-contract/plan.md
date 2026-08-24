@@ -266,23 +266,23 @@ Greenfield: brak danych produkcyjnych. Plik `.data/retrieval.db` wolno skasować
 
 #### Automatyczne
 
-- [x] 3.1 Test: brak pliku DB → IndexNotReadyError
-- [x] 3.2 Test: pusta baza documents → IndexNotReadyError
-- [x] 3.3 Test: indeks jest, query bez sensu → pusta lista
-- [x] 3.4 Test: embedder rzuca → wyniki wyłącznie z FTS
-- [x] 3.5 Test: read złotego zakresu zgadza się z plikiem; zły basename → błąd odczytu
+- [x] 3.1 Test: brak pliku DB → IndexNotReadyError — 290322d
+- [x] 3.2 Test: pusta baza documents → IndexNotReadyError — 290322d
+- [x] 3.3 Test: indeks jest, query bez sensu → pusta lista — 290322d
+- [x] 3.4 Test: embedder rzuca → wyniki wyłącznie z FTS — 290322d
+- [x] 3.5 Test: read złotego zakresu zgadza się z plikiem; zły basename → błąd odczytu — 290322d
 
 #### Ręczne
 
-- [x] 3.6 Smoke REPL: search na pytaniu z PRD zwraca source złotego pliku
+- [x] 3.6 Smoke REPL: search na pytaniu z PRD zwraca source złotego pliku — 290322d
 
 ### Faza 4: Testy kontraktu na złotym pytaniu
 
 #### Automatyczne
 
-- [ ] 4.1 uv run pytest tests/retrieval -q kończy się kodem 0
-- [ ] 4.2 Test złoty: przecięcie zakresów niepuste; read tego zakresu zawiera kotwicę pola
+- [x] 4.1 uv run pytest tests/retrieval -q kończy się kodem 0
+- [x] 4.2 Test złoty: przecięcie zakresów niepuste; read tego zakresu zawiera kotwicę pola
 
 #### Ręczne
 
-- [ ] 4.3 Autorka potwierdza, że asercja to pytanie z PRD, nie dowolne ≥1 trafienie
+- [x] 4.3 Autorka potwierdza, że asercja to pytanie z PRD, nie dowolne ≥1 trafienie
