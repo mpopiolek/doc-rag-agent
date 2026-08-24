@@ -84,3 +84,13 @@ def test_read_golden_range_matches_file_and_bad_basename_errors() -> None:
         read("nie-ma-takiego-pliku.md", 0, 10, seed_dir=SEED_DIR)
     with pytest.raises(SeedReadError):
         read("../pyproject.toml", 0, 10, seed_dir=SEED_DIR)
+    with pytest.raises(SeedReadError, match="Invalid character range"):
+        read(GOLDEN_SOURCE, -1, 10, seed_dir=SEED_DIR)
+
+
+def test_read_undecodable_file_raises_seed_read_error(tmp_path: Path) -> None:
+    seed_dir = tmp_path / "seed"
+    seed_dir.mkdir()
+    (seed_dir / "broken.md").write_bytes(b"\xff\xfe not utf-8")
+    with pytest.raises(SeedReadError, match="cannot be read"):
+        read("broken.md", 0, 4, seed_dir=seed_dir)

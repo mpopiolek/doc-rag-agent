@@ -4,6 +4,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from ai_portfolio.retrieval.db import init_db
 from ai_portfolio.retrieval.embeddings import MockEmbedder
 from ai_portfolio.retrieval.indexer import index_seed
@@ -64,6 +66,45 @@ def test_content_change_replaces_chunks_and_vectors(tmp_path: Path) -> None:
         assert leftover == []
         assert new_chunk_ids
         assert old_chunk_ids.isdisjoint(new_chunk_ids)
+    finally:
+        conn.close()
+
+
+def test_missing_seed_dir_raises_without_pruning(tmp_path: Path) -> None:
+    seed_dir = tmp_path / "seed"
+    seed_dir.mkdir()
+    _write_seed(seed_dir, "proc.md", "Procedura testowa statusu skierowania w HIS.\n")
+    db_path = tmp_path / "retrieval.db"
+    embedder = MockEmbedder()
+
+    conn = init_db(db_path)
+    try:
+        index_seed(conn, seed_dir, embedder)
+        assert conn.execute("SELECT COUNT(*) AS n FROM documents").fetchone()["n"] == 1
+
+        missing = tmp_path / "does-not-exist"
+        with pytest.raises(FileNotFoundError, match="does not exist"):
+            index_seed(conn, missing, embedder)
+
+        assert conn.execute("SELECT COUNT(*) AS n FROM documents").fetchone()["n"] == 1
+        assert not missing.exists()
+    finally:
+        conn.close()
+
+
+def test_empty_existing_seed_dir_prunes_documents(tmp_path: Path) -> None:
+    seed_dir = tmp_path / "seed"
+    seed_dir.mkdir()
+    _write_seed(seed_dir, "proc.md", "Procedura testowa statusu skierowania w HIS.\n")
+    db_path = tmp_path / "retrieval.db"
+    embedder = MockEmbedder()
+
+    conn = init_db(db_path)
+    try:
+        index_seed(conn, seed_dir, embedder)
+        (seed_dir / "proc.md").unlink()
+        index_seed(conn, seed_dir, embedder)
+        assert conn.execute("SELECT COUNT(*) AS n FROM documents").fetchone()["n"] == 0
     finally:
         conn.close()
 

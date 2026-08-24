@@ -31,11 +31,10 @@ class MockEmbedder:
 class OpenAIEmbedder:
     def __init__(
         self,
-        api_key: str | None = None,
         endpoint: str = EMBEDDINGS_API_ENDPOINT,
         model: str = EMBEDDING_MODEL,
     ) -> None:
-        self.api_key = (api_key if api_key is not None else os.environ.get("OPENAI_API_KEY", "")).strip()
+        self.api_key = os.environ.get("OPENAI_API_KEY", "").strip()
         self.endpoint = endpoint
         self.model = model
 

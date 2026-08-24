@@ -99,7 +99,8 @@ def _index_file(
 def index_seed(conn: sqlite3.Connection, seed_dir: str | Path, embedder: Embedder) -> None:
     """Index ``*.md`` files in *seed_dir*; skip unchanged hashes; prune missing files."""
     directory = Path(seed_dir)
-    directory.mkdir(parents=True, exist_ok=True)
+    if not directory.is_dir():
+        raise FileNotFoundError(f"Seed directory does not exist: {directory}")
 
     files = [path for path in directory.iterdir() if path.is_file() and path.suffix in SUPPORTED_EXTENSIONS]
     for file_path in sorted(files):
