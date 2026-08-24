@@ -280,9 +280,9 @@ Greenfield: brak danych produkcyjnych. Plik `.data/retrieval.db` wolno skasować
 
 #### Automatyczne
 
-- [x] 4.1 uv run pytest tests/retrieval -q kończy się kodem 0
-- [x] 4.2 Test złoty: przecięcie zakresów niepuste; read tego zakresu zawiera kotwicę pola
+- [x] 4.1 uv run pytest tests/retrieval -q kończy się kodem 0 — 0743d26
+- [x] 4.2 Test złoty: przecięcie zakresów niepuste; read tego zakresu zawiera kotwicę pola — 0743d26
 
 #### Ręczne
 
-- [x] 4.3 Autorka potwierdza, że asercja to pytanie z PRD, nie dowolne ≥1 trafienie
+- [x] 4.3 Autorka potwierdza, że asercja to pytanie z PRD, nie dowolne ≥1 trafienie — 0743d26
