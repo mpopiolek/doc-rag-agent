@@ -207,20 +207,20 @@ Brak danych użytkowników. Istniejący CLI indeksu bez zmian. Console script he
 
 #### Automatyczne
 
-- [x] 2.1 Test 200: HTML i znacznik placeholderu
-- [x] 2.2 Test 401 dla `GET /` bez tokenu
+- [x] 2.1 Test 200: HTML i znacznik placeholderu — 63b4be0
+- [x] 2.2 Test 401 dla `GET /` bez tokenu — 63b4be0
 
 #### Ręczne
 
-- [x] 2.3 W przeglądarce z `?token=` widać placeholder; bez query — 401
+- [x] 2.3 W przeglądarce z `?token=` widać placeholder; bez query — 401 — 63b4be0
 
 ### Faza 3: Uruchomienie (README i env)
 
 #### Automatyczne
 
-- [ ] 3.1 `.env` w `.gitignore`; `.env.example` bez prawdziwego sekretu
-- [ ] 3.2 README zawiera uvicorn i `AI_PORTFOLIO_TOKEN`
+- [x] 3.1 `.env` w `.gitignore`; `.env.example` bez prawdziwego sekretu
+- [x] 3.2 README zawiera uvicorn i `AI_PORTFOLIO_TOKEN`
 
 #### Ręczne
 
-- [ ] 3.3 Start według README: placeholder z tokenem, 401 bez tokenu
+- [x] 3.3 Start według README: placeholder z tokenem, 401 bez tokenu
