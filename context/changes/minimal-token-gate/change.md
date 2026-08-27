@@ -1,7 +1,7 @@
 ---
 change_id: minimal-token-gate
 title: Minimal token gate
-status: implementing
+status: implemented
 created: 2026-08-25
 updated: 2026-08-27
 archived_at: null

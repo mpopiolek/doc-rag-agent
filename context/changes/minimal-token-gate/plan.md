@@ -218,9 +218,9 @@ Brak danych użytkowników. Istniejący CLI indeksu bez zmian. Console script he
 
 #### Automatyczne
 
-- [x] 3.1 `.env` w `.gitignore`; `.env.example` bez prawdziwego sekretu
-- [x] 3.2 README zawiera uvicorn i `AI_PORTFOLIO_TOKEN`
+- [x] 3.1 `.env` w `.gitignore`; `.env.example` bez prawdziwego sekretu — 1de67b9
+- [x] 3.2 README zawiera uvicorn i `AI_PORTFOLIO_TOKEN` — 1de67b9
 
 #### Ręczne
 
-- [x] 3.3 Start według README: placeholder z tokenem, 401 bez tokenu
+- [x] 3.3 Start według README: placeholder z tokenem, 401 bez tokenu — 1de67b9
