@@ -8,7 +8,7 @@ TOKEN_QUERY = "token"
 
 
 def env_token() -> str:
-    return os.environ.get(TOKEN_ENV, "")
+    return os.environ.get(TOKEN_ENV, "").strip()
 
 
 def tokens_match(provided: str | None, secret: str) -> bool:
