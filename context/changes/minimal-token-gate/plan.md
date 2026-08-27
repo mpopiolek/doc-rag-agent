@@ -195,24 +195,24 @@ Brak danych użytkowników. Istniejący CLI indeksu bez zmian. Console script he
 
 #### Automatyczne
 
-- [x] 1.1 `uv run pytest tests/web/test_token_gate.py -q` kończy się kodem 0
-- [x] 1.2 Asercje 401 (brak query, zły token, puste env) i 200 (zgodny token)
-- [x] 1.3 `src/ai_portfolio/web/` nie importuje `ai_portfolio.retrieval`
+- [x] 1.1 `uv run pytest tests/web/test_token_gate.py -q` kończy się kodem 0 — 9ae0eb1
+- [x] 1.2 Asercje 401 (brak query, zły token, puste env) i 200 (zgodny token) — 9ae0eb1
+- [x] 1.3 `src/ai_portfolio/web/` nie importuje `ai_portfolio.retrieval` — 9ae0eb1
 
 #### Ręczne
 
-- [x] 1.4 Opcjonalny curl bez `?token=` na lokalnym uvicorn zwraca 401
+- [x] 1.4 Opcjonalny curl bez `?token=` na lokalnym uvicorn zwraca 401 — 9ae0eb1
 
 ### Faza 2: Placeholder ekranu pytania
 
 #### Automatyczne
 
-- [ ] 2.1 Test 200: HTML i znacznik placeholderu
-- [ ] 2.2 Test 401 dla `GET /` bez tokenu
+- [x] 2.1 Test 200: HTML i znacznik placeholderu
+- [x] 2.2 Test 401 dla `GET /` bez tokenu
 
 #### Ręczne
 
-- [ ] 2.3 W przeglądarce z `?token=` widać placeholder; bez query — 401
+- [x] 2.3 W przeglądarce z `?token=` widać placeholder; bez query — 401
 
 ### Faza 3: Uruchomienie (README i env)
 

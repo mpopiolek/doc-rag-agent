@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from ai_portfolio.web.app import UNAUTHORIZED_BODY, create_app
+from ai_portfolio.web.app import PLACEHOLDER_MARKER, UNAUTHORIZED_BODY, create_app
 from ai_portfolio.web.gate import TOKEN_ENV, TOKEN_QUERY
 
 VALID_TOKEN = "phase1-test-secret"
@@ -41,9 +41,16 @@ def test_empty_env_returns_401(monkeypatch: pytest.MonkeyPatch) -> None:
     assert VALID_TOKEN not in response.text
 
 
-def test_matching_token_returns_200(client: TestClient) -> None:
+def test_matching_token_returns_placeholder_html(client: TestClient) -> None:
     response = client.get("/", params={TOKEN_QUERY: VALID_TOKEN})
     assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert PLACEHOLDER_MARKER in response.text
+    lowered = response.text.lower()
+    assert "<textarea" not in lowered
+    assert "type=\"submit\"" not in lowered
+    assert "dokument" not in lowered
+    assert "cytat" not in lowered
 
 
 def test_web_package_does_not_import_retrieval() -> None:

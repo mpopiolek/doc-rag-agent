@@ -1,11 +1,23 @@
 from __future__ import annotations
 
 from fastapi import FastAPI, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 
 from ai_portfolio.web.gate import TOKEN_QUERY, env_token, tokens_match
 
 UNAUTHORIZED_BODY = "Unauthorized"
+PLACEHOLDER_MARKER = "Ekran pytania"
+PLACEHOLDER_HTML = """<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Ekran pytania</title>
+</head>
+<body>
+  <h1>Ekran pytania</h1>
+</body>
+</html>
+"""
 
 
 def create_app() -> FastAPI:
@@ -19,8 +31,8 @@ def create_app() -> FastAPI:
         return await call_next(request)
 
     @application.get("/")
-    async def root() -> PlainTextResponse:
-        return PlainTextResponse("ok")
+    async def root() -> HTMLResponse:
+        return HTMLResponse(PLACEHOLDER_HTML)
 
     return application
 
