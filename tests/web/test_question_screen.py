@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from ai_portfolio.retrieval.db import init_db
 from ai_portfolio.retrieval.embeddings import MockEmbedder
 from ai_portfolio.retrieval.indexer import index_seed
-from ai_portfolio.web.app import ASK_STUB_HTML, UNAUTHORIZED_BODY, create_app
+from ai_portfolio.web.app import UNAUTHORIZED_BODY, create_app
 from ai_portfolio.web.gate import TOKEN_ENV, TOKEN_QUERY
 
 VALID_TOKEN = "phase1-test-secret"
@@ -52,16 +52,16 @@ def test_unavailable_status_when_index_missing(
     assert "nie wiem" not in response.text.lower()
 
 
-def test_ask_stub_requires_token(client: TestClient) -> None:
+def test_ask_requires_token(client: TestClient) -> None:
     response = client.post("/ask")
     assert response.status_code == 401
     assert response.text == UNAUTHORIZED_BODY
 
 
-def test_ask_stub_keeps_token_query(client: TestClient) -> None:
-    response = client.post("/ask", params={TOKEN_QUERY: VALID_TOKEN})
-    assert response.status_code == 200
-    assert ASK_STUB_HTML in response.text
+def test_ask_with_token_accepts_form_post(client: TestClient) -> None:
+    response = client.post("/ask", params={TOKEN_QUERY: VALID_TOKEN}, data={"question": ""})
+    assert response.status_code == 422
+    assert "Podaj treść pytania" in response.text
 
 
 def test_form_posts_ask_with_token_query(client: TestClient) -> None:

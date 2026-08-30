@@ -282,27 +282,27 @@ Brak migracji danych użytkowników. Wymagany lokalny indeks F-02 (`.data/retrie
 
 #### Automatyczne
 
-- [x] 1.1 `uv run pytest tests/web/ -q` przechodzi (401 bez zmian; 200 zawiera formularz, przycisk złotego pytania, status korpusu bez cyfr liczby dokumentów)
-- [x] 1.2 W `src/ai_portfolio/web/*.py` nie ma importu `ai_portfolio.retrieval`
+- [x] 1.1 `uv run pytest tests/web/ -q` przechodzi (401 bez zmian; 200 zawiera formularz, przycisk złotego pytania, status korpusu bez cyfr liczby dokumentów) — 1eba1b0
+- [x] 1.2 W `src/ai_portfolio/web/*.py` nie ma importu `ai_portfolio.retrieval` — 1eba1b0
 
 #### Ręczne
 
-- [x] 1.3 Otworzenie `/?token=…`: status korpusu, przycisk, pole, pusta historia; bez karty cytatu
-- [x] 1.4 Żądanie HTMX (lub stub `/ask`) zachowuje `?token=` w query
+- [x] 1.3 Otworzenie `/?token=…`: status korpusu, przycisk, pole, pusta historia; bez karty cytatu — 1eba1b0
+- [x] 1.4 Żądanie HTMX (lub stub `/ask`) zachowuje `?token=` w query — 1eba1b0
 
 ### Faza 2: Pytanie → karta z cytatami
 
 #### Automatyczne
 
-- [ ] 2.1 `uv run pytest tests/cited_answer tests/web -q` przechodzi (złote pytanie → złote źródło; 0 hitów → odmowa bez Completera; brak indeksu → inny znacznik; MockEmbedder nie woła sieci mimo OPENAI_API_KEY)
-- [ ] 2.2 Żaden test nie asseruje liczby dokumentów w odpowiedzi HTTP
+- [x] 2.1 `uv run pytest tests/cited_answer tests/web -q` przechodzi (złote pytanie → złote źródło; 0 hitów → odmowa bez Completera; brak indeksu → inny znacznik; MockEmbedder nie woła sieci mimo OPENAI_API_KEY)
+- [x] 2.2 Żaden test nie asseruje liczby dokumentów w odpowiedzi HTTP
 
 #### Ręczne
 
-- [ ] 2.3 Z indeksem i kluczem API: złoty przycisk → „Szukam w procedurach…” → karta z cytatem skierowania
-- [ ] 2.4 Historia pokazuje zadane pytanie po odpowiedzi
-- [ ] 2.5 Pytanie bez sensu → „nie wiem”, bez ścieżki klikania
-- [ ] 2.6 Bez pliku `.data/retrieval.db` → „korpus niedostępny”, nie „nie wiem”
+- [x] 2.3 Z indeksem i kluczem API: złoty przycisk → „Szukam w procedurach…” → karta z cytatem skierowania
+- [x] 2.4 Historia pokazuje zadane pytanie po odpowiedzi
+- [x] 2.5 Pytanie bez sensu → „nie wiem”, bez ścieżki klikania
+- [x] 2.6 Bez pliku `.data/retrieval.db` → „korpus niedostępny”, nie „nie wiem”
 
 ### Faza 3: Overlay źródła i FR-008
 

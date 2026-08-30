@@ -1,0 +1,18 @@
+<article class="answer-card" data-answer-kind="cited">
+  <p class="prose">{{ result.prose }}</p>
+  <ul class="citations">
+    {% for hit in result.hits %}
+    <li class="citation"
+        data-source="{{ hit.source }}"
+        data-start-char="{{ hit.start_char }}"
+        data-end-char="{{ hit.end_char }}">
+      <span class="citation-source">{{ hit.source }}</span>
+      {% if hit.section %}
+      <span class="citation-location">{{ hit.section }}</span>
+      {% else %}
+      <span class="citation-location">znaki {{ hit.start_char }}-{{ hit.end_char }}</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</article>
