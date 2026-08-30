@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Ekran pytania</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+    .htmx-indicator { display: none; }
+    .htmx-request.htmx-indicator, .htmx-request .htmx-indicator { display: inline; }
+    #session-history:empty::after { content: "(pusta)"; color: #666; }
+    dialog { max-width: 48rem; }
+  </style>
+</head>
+<body>
+  <h1>Ekran pytania</h1>
+  <p id="corpus-status" data-corpus-status="{{ corpus_status }}">
+    {% if corpus_status == "ready" %}
+      korpus seed gotowy
+    {% else %}
+      korpus niedostępny
+    {% endif %}
+  </p>
+
+  <form id="ask-form"
+        method="post"
+        action="/ask?token={{ token }}"
+        hx-post="/ask?token={{ token }}"
+        hx-target="#answer"
+        hx-swap="innerHTML"
+        hx-indicator="#searching">
+    <p>
+      <button type="button" id="preset-question">
+        Gdzie w systemie ustawiam status skierowania po przyjęciu pacjenta?
+      </button>
+    </p>
+    <p>
+      <label for="question">Pytanie z dyżuru</label><br>
+      <input id="question" name="question" type="text" autocomplete="off">
+    </p>
+    <p>
+      <button type="submit">Wyślij</button>
+      <span id="searching" class="htmx-indicator">Szukam w procedurach…</span>
+    </p>
+  </form>
+
+  <section aria-labelledby="history-heading">
+    <h2 id="history-heading">Pytania w tej sesji</h2>
+    <ul id="session-history"></ul>
+  </section>
+
+  <div id="answer"></div>
+
+  <script>
+    (function () {
+      const form = document.getElementById("ask-form");
+      const input = document.getElementById("question");
+      const preset = document.getElementById("preset-question");
+      const history = document.getElementById("session-history");
+      const GOLDEN = "Gdzie w systemie ustawiam status skierowania po przyjęciu pacjenta?";
+
+      preset.addEventListener("click", function () {
+        input.value = GOLDEN;
+        form.requestSubmit();
+      });
+
+      form.addEventListener("htmx:afterRequest", function (event) {
+        if (!event.detail.successful) return;
+        const text = input.value.trim();
+        if (!text) return;
+        const item = document.createElement("li");
+        item.textContent = text;
+        history.appendChild(item);
+      });
+    })();
+  </script>
+</body>
+</html>

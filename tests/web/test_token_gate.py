@@ -41,16 +41,20 @@ def test_empty_env_returns_401(monkeypatch: pytest.MonkeyPatch) -> None:
     assert VALID_TOKEN not in response.text
 
 
-def test_matching_token_returns_placeholder_html(client: TestClient) -> None:
+GOLDEN_QUESTION = "Gdzie w systemie ustawiam status skierowania po przyjęciu pacjenta?"
+
+
+def test_matching_token_returns_question_screen(client: TestClient) -> None:
     response = client.get("/", params={TOKEN_QUERY: VALID_TOKEN})
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
     assert PLACEHOLDER_MARKER in response.text
     lowered = response.text.lower()
-    assert "<textarea" not in lowered
-    assert "type=\"submit\"" not in lowered
-    assert "dokument" not in lowered
-    assert "cytat" not in lowered
+    assert "<form" in lowered
+    assert 'type="submit"' in lowered
+    assert GOLDEN_QUESTION in response.text
+    assert "korpus seed gotowy" in response.text or "korpus niedostępny" in response.text
+    assert "session-history" in response.text
 
 
 def test_web_package_does_not_import_retrieval() -> None:
