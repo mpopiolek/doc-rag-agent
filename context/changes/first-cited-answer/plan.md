@@ -35,7 +35,7 @@ Na `http://127.0.0.1:8000/?token=…` widać ekran: status korpusu **bez liczby 
 
 ## Podejście do implementacji
 
-**Retrieve-then-ground.** `POST` pytania: `search(query)` → weź co najwyżej 3 hity → jeśli pusto, partial odmowy bez LLM → w przeciwnym razie `Completer` dostaje pytanie + te hity i zwraca tylko prozę; karta renderuje cytaty z hitów. Po prozie: skan FR-008 (identyfikatory typu `ADM.…` oraz ścieżki z ` -> ` w prozie, których nie ma w złączonym `Hit.content` → odmowa zamiast karty instrukcji). Overlay: nowy helper odczytu całego seed + znacznik zakresu.
+**Retrieve-then-ground.** `POST` pytania: `search_fts` (limit 1) — puste FTS = odmowa bez LLM, nawet gdy hybrid mógłby zwrócić sąsiada wektorowego — potem `search(query)` → weź co najwyżej 3 hity → jeśli pusto, partial odmowy bez LLM → w przeciwnym razie `Completer` dostaje pytanie + te hity i zwraca tylko prozę; karta renderuje cytaty z hitów. Po prozie: skan FR-008 (identyfikatory typu `ADM.…` oraz ścieżki z ` -> ` w prozie, których nie ma w złączonym `Hit.content` → odmowa zamiast karty instrukcji). Overlay: nowy helper odczytu całego seed + znacznik zakresu.
 
 UI: Jinja2 + HTMX (CDN). GET `/` serwuje stronę; POST `/ask` i GET `/source` zwracają fragmenty HTML. Token w każdym URL z kontekstu requestu. Historia: po udanym wysłaniu dopisz pytanie do listy w DOM (bez persystencji).
 
@@ -125,9 +125,11 @@ Jedno żądanie pytania kończy się partialem HTML: ładowanie po stronie klien
 
 **Plik**: `src/ai_portfolio/cited_answer/` (pakiet: modele wyniku + orchestracja)
 
-**Cel**: Złożyć wynik sesji bez UI: search → cap 1–3 → Completer albo wczesne wyjście. Pakiet `cited_answer` już istnieje po fazie 1 (`corpus_status`); tu dochodzi `answer_question`.
+**Cel**: Złożyć wynik sesji bez UI: FTS-gate → search → cap 1–3 → Completer albo wczesne wyjście. Pakiet `cited_answer` już istnieje po fazie 1 (`corpus_status`); tu dochodzi `answer_question`.
 
-**Kontrakt**: Publiczna funkcja typu `answer_question(question: str, *, completer, embedder, db_path albo conn) ->` wynik rozróżniający co najmniej: `cited` (proza + krotka hitów 1–3), `empty` (0 hitów), `index_unavailable` (`IndexNotReadyError`). Completer: protokół `complete(question, hits) -> str`; mock w testach **nie woła sieci**. Produkcja: `httpx` `POST https://api.openai.com/v1/chat/completions` z `OPENAI_API_KEY`, model z env (default `gpt-4o-mini`), **bez** `tools`. Wzorzec klienta jak `OpenAIEmbedder`. Nie używać Responses API w tej zmianie. **Nie** wołać `search()` bez `embedder=` — default w `search` to `OpenAIEmbedder()` i przy braku klucza cicho spada na FTS. Limit `search` na potrzeby karty: nie więcej niż 3 hity w wyniku `cited`. Nie zwracać liczby dokumentów.
+**Kontrakt**: Publiczna funkcja typu `answer_question(question: str, *, completer, embedder, db_path albo conn) ->` wynik rozróżniający co najmniej: `cited` (proza + krotka hitów 1–3), `empty` (0 hitów), `index_unavailable` (`IndexNotReadyError`). Completer: protokół `complete(question, hits) -> str`; mock w testach **nie woła sieci**. Produkcja: `httpx` `POST` na `{baza}/chat/completions` (nie Responses API), **bez** `tools`. Wzorzec klienta jak `OpenAIEmbedder`. **Nie** wołać `search()` bez `embedder=` — default w `search` to `OpenAIEmbedder()` i przy braku klucza cicho spada na FTS. Limit `search` na potrzeby karty: nie więcej niż 3 hity w wyniku `cited`. Nie zwracać liczby dokumentów.
+
+**Addendum (przegląd fazy 2):** Completer i `OpenAIEmbedder` idą przez `ai_portfolio.openai_compat`. Domyślna baza to `https://openrouter.ai/api/v1` (`OPENROUTER_API_URL`). Przy hoście OpenRouter klucz to wyłącznie `OPENROUTER_API_KEY`; `OPENAI_API_KEY` tylko gdy baza nie zawiera `openrouter.ai`. Model: `OPENAI_CHAT_MODEL` albo `gpt-4o-mini`, potem prefiks `openai/` gdy w nazwie nie ma `/`. Przed hybrid `search` serwis woła `search_fts(..., limit=1)`: puste FTS = `empty` bez Completera (nonsens na małym indeksie nie cytuje sąsiada wektorowego).
 
 #### 2. Partial karty i stany
 
@@ -143,7 +145,7 @@ Jedno żądanie pytania kończy się partialem HTML: ładowanie po stronie klien
 
 **Cel**: Przyjąć pytanie, wywołać serwis, zwrócić fragment HTML. HTMX `hx-indicator` pokazuje „Szukam w procedurach…” do czasu odpowiedzi.
 
-**Kontrakt**: Trasa za istniejącym middleware. Handler bierze completer/db/embedder z argumentów `create_app` (nie z globali importu). Puste pytanie: 422 albo ten sam partial z prośbą o treść — bez wywołania search. Błąd Completera / sieci LLM: komunikat „nie udało się złożyć odpowiedzi”, **nie** „nie wiem” i **nie** stack trace. TestClient w fazie 2 woła `create_app` z `MockCompleter`, ścieżką fixture indeksu i `MockEmbedder` (jak testy F-02).
+**Kontrakt**: Trasa za istniejącym middleware. Handler bierze completer/db/embedder z argumentów `create_app` (nie z globali importu). Puste pytanie: ten sam partial z prośbą o treść (200, żeby HTMX wstawił HTML) — bez wywołania search. Błąd Completera / sieci LLM: komunikat „nie udało się złożyć odpowiedzi”, **nie** „nie wiem” i **nie** stack trace. TestClient w fazie 2 woła `create_app` z `MockCompleter`, ścieżką fixture indeksu i `MockEmbedder` (jak testy F-02).
 
 #### 4. Historia w DOM
 
@@ -294,26 +296,26 @@ Brak migracji danych użytkowników. Wymagany lokalny indeks F-02 (`.data/retrie
 
 #### Automatyczne
 
-- [x] 2.1 `uv run pytest tests/cited_answer tests/web -q` przechodzi (złote pytanie → złote źródło; 0 hitów → odmowa bez Completera; brak indeksu → inny znacznik; MockEmbedder nie woła sieci mimo OPENAI_API_KEY)
-- [x] 2.2 Żaden test nie asseruje liczby dokumentów w odpowiedzi HTTP
+- [x] 2.1 `uv run pytest tests/cited_answer tests/web -q` przechodzi (złote pytanie → złote źródło; 0 hitów → odmowa bez Completera; brak indeksu → inny znacznik; MockEmbedder nie woła sieci mimo OPENAI_API_KEY) — 772a4a1
+- [x] 2.2 Żaden test nie asseruje liczby dokumentów w odpowiedzi HTTP — 772a4a1
 
 #### Ręczne
 
-- [x] 2.3 Z indeksem i kluczem API: złoty przycisk → „Szukam w procedurach…” → karta z cytatem skierowania
-- [x] 2.4 Historia pokazuje zadane pytanie po odpowiedzi
-- [x] 2.5 Pytanie bez sensu → „nie wiem”, bez ścieżki klikania
-- [x] 2.6 Bez pliku `.data/retrieval.db` → „korpus niedostępny”, nie „nie wiem”
+- [x] 2.3 Z indeksem i kluczem API: złoty przycisk → „Szukam w procedurach…” → karta z cytatem skierowania — 772a4a1
+- [x] 2.4 Historia pokazuje zadane pytanie po odpowiedzi — 772a4a1
+- [x] 2.5 Pytanie bez sensu → „nie wiem”, bez ścieżki klikania — 772a4a1
+- [x] 2.6 Bez pliku `.data/retrieval.db` → „korpus niedostępny”, nie „nie wiem” — 772a4a1
 
 ### Faza 3: Overlay źródła i FR-008
 
 #### Automatyczne
 
-- [ ] 3.1 `uv run pytest -q` (cały suite) przechodzi
-- [ ] 3.2 Overlay: `document[start:end] == read(...)` i ten sam wycinek w `<mark>`
-- [ ] 3.3 FR-008: zmyślone pole → odmowa; kotwica ze złotego hitu → dozwolona na karcie
+- [x] 3.1 `uv run pytest -q` (cały suite) przechodzi
+- [x] 3.2 Overlay: `document[start:end] == read(...)` i ten sam wycinek w `<mark>`
+- [x] 3.3 FR-008: zmyślone pole → odmowa; kotwica ze złotego hitu → dozwolona na karcie
 
 #### Ręczne
 
-- [ ] 3.4 Klik cytatu na złotym pytaniu: nazwa `procedura-status-skierowania.md`, ten sam akapit, podświetlenie
-- [ ] 3.5 Zamknięcie overlayu nie czyści karty
-- [ ] 3.6 README: indeks, token, `OPENAI_API_KEY` (embed zapytania + Completer), sesja; adnotacja że to PoC, nie produkcja HIS
+- [x] 3.4 Klik cytatu na złotym pytaniu: nazwa `procedura-status-skierowania.md`, ten sam akapit, podświetlenie
+- [x] 3.5 Zamknięcie overlayu nie czyści karty
+- [x] 3.6 README: indeks, token, `OPENAI_API_KEY` (embed zapytania + Completer), sesja; adnotacja że to PoC, nie produkcja HIS

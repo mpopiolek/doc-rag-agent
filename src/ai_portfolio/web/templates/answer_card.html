@@ -6,12 +6,18 @@
         data-source="{{ hit.source }}"
         data-start-char="{{ hit.start_char }}"
         data-end-char="{{ hit.end_char }}">
-      <span class="citation-source">{{ hit.source }}</span>
-      {% if hit.section %}
-      <span class="citation-location">{{ hit.section }}</span>
-      {% else %}
-      <span class="citation-location">znaki {{ hit.start_char }}-{{ hit.end_char }}</span>
-      {% endif %}
+      <a class="citation-link"
+         href="/source?token={{ token }}&amp;source={{ hit.source|urlencode }}&amp;start_char={{ hit.start_char }}&amp;end_char={{ hit.end_char }}"
+         hx-get="/source?token={{ token }}&amp;source={{ hit.source|urlencode }}&amp;start_char={{ hit.start_char }}&amp;end_char={{ hit.end_char }}"
+         hx-target="#source-overlay"
+         hx-swap="innerHTML">
+        <span class="citation-source">{{ hit.source }}</span>
+        {% if hit.section %}
+        <span class="citation-location">{{ hit.section }}</span>
+        {% else %}
+        <span class="citation-location">znaki {{ hit.start_char }}-{{ hit.end_char }}</span>
+        {% endif %}
+      </a>
     </li>
     {% endfor %}
   </ul>

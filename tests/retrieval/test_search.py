@@ -8,7 +8,7 @@ from ai_portfolio.retrieval.db import init_db
 from ai_portfolio.retrieval.embeddings import MockEmbedder
 from ai_portfolio.retrieval.indexer import index_seed
 from ai_portfolio.retrieval.models import IndexNotReadyError, SeedReadError
-from ai_portfolio.retrieval.search import read, search
+from ai_portfolio.retrieval.search import read, read_document, search
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SEED_DIR = PROJECT_ROOT / "data" / "seed"
@@ -78,7 +78,9 @@ def test_read_golden_range_matches_file_and_bad_basename_errors() -> None:
     text = (SEED_DIR / GOLDEN_SOURCE).read_text(encoding="utf-8")
     start = text.index(FIELD_ANCHOR)
     end = start + len(FIELD_ANCHOR)
-    assert read(GOLDEN_SOURCE, start, end, seed_dir=SEED_DIR) == text[start:end]
+    document = read_document(GOLDEN_SOURCE, seed_dir=SEED_DIR)
+    assert document == text
+    assert document[start:end] == read(GOLDEN_SOURCE, start, end, seed_dir=SEED_DIR)
 
     with pytest.raises(SeedReadError):
         read("nie-ma-takiego-pliku.md", 0, 10, seed_dir=SEED_DIR)
@@ -86,6 +88,10 @@ def test_read_golden_range_matches_file_and_bad_basename_errors() -> None:
         read("../pyproject.toml", 0, 10, seed_dir=SEED_DIR)
     with pytest.raises(SeedReadError, match="Invalid character range"):
         read(GOLDEN_SOURCE, -1, 10, seed_dir=SEED_DIR)
+    with pytest.raises(SeedReadError, match="Invalid seed source"):
+        read_document("../pyproject.toml", seed_dir=SEED_DIR)
+    with pytest.raises(SeedReadError, match="Seed file not found"):
+        read_document("nie-ma-takiego-pliku.md", seed_dir=SEED_DIR)
 
 
 def test_read_undecodable_file_raises_seed_read_error(tmp_path: Path) -> None:

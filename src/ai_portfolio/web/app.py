@@ -12,8 +12,10 @@ from fastapi.templating import Jinja2Templates
 from ai_portfolio.cited_answer import (
     CompleterError,
     OpenAICompleter,
+    SourceOverlayError,
     answer_question,
     corpus_status,
+    load_source_overlay,
 )
 from ai_portfolio.web.gate import TOKEN_QUERY, env_token, tokens_match
 
@@ -56,14 +58,13 @@ def create_app(
         )
 
     @application.post("/ask")
-    async def ask(request: Request, question: str = Form(default="")) -> HTMLResponse:
+    def ask(request: Request, question: str = Form(default="")) -> HTMLResponse:
         text = question.strip()
         if not text:
             return templates.TemplateResponse(
                 request,
                 "empty_question.html",
                 {},
-                status_code=422,
             )
 
         active_completer = application.state.completer
@@ -81,15 +82,33 @@ def create_app(
             logger.warning("Completer failed: %s", exc)
             return templates.TemplateResponse(request, "completer_failed.html", {})
 
+        token = quote(request.query_params.get(TOKEN_QUERY, "") or "", safe="")
         if result.kind == "cited":
             return templates.TemplateResponse(
                 request,
                 "answer_card.html",
-                {"result": result},
+                {"result": result, "token": token},
             )
         if result.kind == "index_unavailable":
             return templates.TemplateResponse(request, "index_unavailable.html", {})
         return templates.TemplateResponse(request, "refuse.html", {})
+
+    @application.get("/source")
+    def source_overlay(
+        request: Request,
+        source: str = "",
+        start_char: int = 0,
+        end_char: int = 0,
+    ) -> HTMLResponse:
+        try:
+            overlay = load_source_overlay(source, start_char, end_char)
+        except SourceOverlayError as exc:
+            return HTMLResponse(exc.public_message, status_code=exc.status_code)
+        return templates.TemplateResponse(
+            request,
+            "source_overlay.html",
+            {"overlay": overlay},
+        )
 
     return application
 

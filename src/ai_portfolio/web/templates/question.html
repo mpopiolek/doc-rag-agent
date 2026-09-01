@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Ekran pytania</title>
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
     .htmx-indicator { display: none; }
@@ -50,6 +50,7 @@
   </section>
 
   <div id="answer"></div>
+  <dialog id="source-overlay"></dialog>
 
   <script>
     (function () {
@@ -57,6 +58,7 @@
       const input = document.getElementById("question");
       const preset = document.getElementById("preset-question");
       const history = document.getElementById("session-history");
+      const overlay = document.getElementById("source-overlay");
       const GOLDEN = "Gdzie w systemie ustawiam status skierowania po przyjęciu pacjenta?";
 
       preset.addEventListener("click", function () {
@@ -71,6 +73,12 @@
         const item = document.createElement("li");
         item.textContent = text;
         history.appendChild(item);
+      });
+
+      document.body.addEventListener("htmx:afterSwap", function (event) {
+        if (event.detail.target === overlay) {
+          overlay.showModal();
+        }
       });
     })();
   </script>

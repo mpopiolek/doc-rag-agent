@@ -4,6 +4,7 @@ import sqlite3
 from pathlib import Path
 
 from ai_portfolio.cited_answer.completer import Completer
+from ai_portfolio.cited_answer.grounding import has_ungrounded_identifiers
 from ai_portfolio.cited_answer.models import AnswerResult
 from ai_portfolio.retrieval.db import DEFAULT_DB_PATH, connect_ready_db, require_ready
 from ai_portfolio.retrieval.embeddings import Embedder, OpenAIEmbedder
@@ -55,4 +56,6 @@ def answer_question(
         return AnswerResult(kind="empty")
 
     prose = completer.complete(question, capped)
+    if has_ungrounded_identifiers(prose, capped):
+        return AnswerResult(kind="empty")
     return AnswerResult(kind="cited", prose=prose, hits=capped)

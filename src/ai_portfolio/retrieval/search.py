@@ -129,6 +129,22 @@ def search(
             conn.close()
 
 
+def read_document(source: str, *, seed_dir: str | Path | None = None) -> str:
+    """Return the full UTF-8 seed file. Source must be a basename (no path traversal)."""
+    if Path(source).name != source or not source:
+        raise SeedReadError(f"Invalid seed source: {source}")
+
+    directory = Path(seed_dir) if seed_dir is not None else DEFAULT_SEED_DIR
+    path = directory / source
+    if not path.is_file():
+        raise SeedReadError(f"Seed file not found: {source}")
+
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise SeedReadError(f"Seed file cannot be read: {source}") from exc
+
+
 def read(
     source: str,
     start_char: int,
@@ -137,20 +153,9 @@ def read(
     seed_dir: str | Path | None = None,
 ) -> str:
     """Return ``seed_dir/source[start_char:end_char]``. Source must be a basename."""
-    if Path(source).name != source or not source:
-        raise SeedReadError(f"Invalid seed source: {source}")
     if start_char < 0 or end_char < start_char:
         raise SeedReadError(
             f"Invalid character range: start_char={start_char}, end_char={end_char}"
         )
-
-    directory = Path(seed_dir) if seed_dir is not None else DEFAULT_SEED_DIR
-    path = directory / source
-    if not path.is_file():
-        raise SeedReadError(f"Seed file not found: {source}")
-
-    try:
-        text = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as exc:
-        raise SeedReadError(f"Seed file cannot be read: {source}") from exc
+    text = read_document(source, seed_dir=seed_dir)
     return text[start_char:end_char]
