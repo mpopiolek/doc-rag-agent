@@ -1,9 +1,9 @@
 ---
 change_id: first-cited-answer
 title: First cited answer
-status: implementing
+status: implemented
 created: 2026-08-27
-updated: 2026-08-30
+updated: 2026-09-01
 archived_at: null
 ---
 

@@ -310,12 +310,12 @@ Brak migracji danych użytkowników. Wymagany lokalny indeks F-02 (`.data/retrie
 
 #### Automatyczne
 
-- [x] 3.1 `uv run pytest -q` (cały suite) przechodzi
-- [x] 3.2 Overlay: `document[start:end] == read(...)` i ten sam wycinek w `<mark>`
-- [x] 3.3 FR-008: zmyślone pole → odmowa; kotwica ze złotego hitu → dozwolona na karcie
+- [x] 3.1 `uv run pytest -q` (cały suite) przechodzi — a8b0ea2
+- [x] 3.2 Overlay: `document[start:end] == read(...)` i ten sam wycinek w `<mark>` — a8b0ea2
+- [x] 3.3 FR-008: zmyślone pole → odmowa; kotwica ze złotego hitu → dozwolona na karcie — a8b0ea2
 
 #### Ręczne
 
-- [x] 3.4 Klik cytatu na złotym pytaniu: nazwa `procedura-status-skierowania.md`, ten sam akapit, podświetlenie
-- [x] 3.5 Zamknięcie overlayu nie czyści karty
-- [x] 3.6 README: indeks, token, `OPENAI_API_KEY` (embed zapytania + Completer), sesja; adnotacja że to PoC, nie produkcja HIS
+- [x] 3.4 Klik cytatu na złotym pytaniu: nazwa `procedura-status-skierowania.md`, ten sam akapit, podświetlenie — a8b0ea2
+- [x] 3.5 Zamknięcie overlayu nie czyści karty — a8b0ea2
+- [x] 3.6 README: indeks, token, `OPENAI_API_KEY` (embed zapytania + Completer), sesja; adnotacja że to PoC, nie produkcja HIS — a8b0ea2
