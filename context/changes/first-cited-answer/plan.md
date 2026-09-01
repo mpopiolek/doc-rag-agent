@@ -47,7 +47,7 @@ UI: Jinja2 + HTMX (CDN). GET `/` serwuje stronę; POST `/ask` i GET `/source` zw
 
 **Izolacja pakietów.** Trasy w `web/` importują serwis cytatu; serwis importuje retrieval. Nie łamać tego kierunku zależności.
 
-**Fabryka aplikacji.** `create_app(*, completer=None, db_path=None, embedder=None)` — brak argumentów to produkcja (Completer HTTP, `DEFAULT_DB_PATH`, `OpenAIEmbedder`). Testy budują `TestClient(create_app(completer=…, db_path=…, embedder=…))`. Modułowy `app = create_app()` dla uvicorn zostaje bez argumentów.
+**Fabryka aplikacji.** `create_app(*, completer=None, db_path=None, embedder=None, seed_dir=None)` — brak argumentów to produkcja (Completer HTTP, `DEFAULT_DB_PATH`, `OpenAIEmbedder`, `DEFAULT_SEED_DIR` w overlay). Testy budują `TestClient(create_app(completer=…, db_path=…, embedder=…))`. Overlay używa `seed_dir` ze stanu aplikacji (jak `db_path`). Modułowy `app = create_app()` dla uvicorn zostaje bez argumentów.
 
 ## Faza 1: Ekran pytania i powłoka HTMX
 
@@ -205,6 +205,8 @@ Klik cytatu otwiera overlay z pełnym tekstem procedury i podświetleniem zakres
 
 **Kontrakt**: Query: `source`, `start_char`, `end_char`, `token`. 400/404 przy `SeedReadError` lub zakresie poza długością — bez wycieku ścieżki dysku. HTMX ładuje overlay; zamknięcie wraca do karty bez nowego pytania.
 
+**Addendum (przegląd fazy 3):** Nie-int `start_char` / `end_char` zostaje FastAPI **422 JSON** (walidacja typu przed handlerem). 400 HTML dotyczy tylko zakresu poza długością dokumentu. Linki cytatu z karty zawsze niosą inty.
+
 #### 3. Skan FR-008
 
 **Plik**: logika w `cited_answer` (czysta funkcja, łatwa do testu)
@@ -212,6 +214,8 @@ Klik cytatu otwiera overlay z pełnym tekstem procedury i podświetleniem zakres
 **Cel**: Z prozy modelu i złączonego tekstu cytatów: jeśli proza zawiera identyfikator pola `ADM.`… albo ścieżkę z ` -> `, którego **nie ma** jako podciągu w cytatach → wynik jak `empty` (minimalna odmowa, bez instrukcji). Jeśli identyfikator **jest** w cytacie, karta może go pokazać (np. wyróżnienie na karcie).
 
 **Kontrakt**: Pytanie potoczne nie musi zawierać nazwy pola. Test: mock Completer wymyśla `ADM.FAKE.POLE` przy hitach ze złotego pliku → HTML odmowy, brak `ADM.FAKE.POLE` jako instrukcji. Test pozytywny: `ADM.PRZYJECIE.SKIER_STATUS` w hicie → może wystąpić na karcie.
+
+**Addendum (przegląd fazy 3):** Skan S-01 porównuje pełne dopasowania regexu `ADM(?:\.[A-Z0-9_]+)+` oraz ścieżki z ` -> ` jako podciągi złączonego `Hit.content`. Nie jest to dopasowanie tokenu: krótszy identyfikator (np. `ADM.PRZYJECIE` przy hicie `ADM.PRZYJECIE.SKIER_STATUS`) liczy się jako zakotwiczony. Regex jest ASCII/wielkie litery — `adm.…` omija skan. Pełna bramka produktowa S-02 pozostaje poza zakresem.
 
 #### 4. Testy overlay i FR-008
 

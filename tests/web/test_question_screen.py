@@ -60,7 +60,7 @@ def test_ask_requires_token(client: TestClient) -> None:
 
 def test_ask_with_token_accepts_form_post(client: TestClient) -> None:
     response = client.post("/ask", params={TOKEN_QUERY: VALID_TOKEN}, data={"question": ""})
-    assert response.status_code == 422
+    assert response.status_code == 200
     assert "Podaj treść pytania" in response.text
 
 

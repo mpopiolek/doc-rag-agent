@@ -34,6 +34,27 @@ def indexed_db_path(tmp_path: Path) -> Path:
     return db_path
 
 
+def test_overlay_uses_injected_seed_dir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    seed_dir = tmp_path / "seed"
+    seed_dir.mkdir()
+    (seed_dir / "only-in-tmp.md").write_text("hello mark", encoding="utf-8")
+    monkeypatch.setenv(TOKEN_ENV, VALID_TOKEN)
+    client = TestClient(create_app(seed_dir=seed_dir))
+    response = client.get(
+        "/source",
+        params={
+            TOKEN_QUERY: VALID_TOKEN,
+            "source": "only-in-tmp.md",
+            "start_char": 6,
+            "end_char": 10,
+        },
+    )
+    assert response.status_code == 200
+    marked = re.search(r"<mark>(.*?)</mark>", response.text, re.DOTALL)
+    assert marked is not None
+    assert unescape(marked.group(1)) == "mark"
+
+
 def _client(
     monkeypatch: pytest.MonkeyPatch,
     *,

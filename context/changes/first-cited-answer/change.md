@@ -1,7 +1,7 @@
 ---
 change_id: first-cited-answer
 title: First cited answer
-status: implemented
+status: impl_reviewed
 created: 2026-08-27
 updated: 2026-09-01
 archived_at: null

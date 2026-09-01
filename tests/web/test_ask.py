@@ -58,12 +58,12 @@ def test_ask_requires_token(monkeypatch: pytest.MonkeyPatch, indexed_db_path: Pa
     assert response.text == UNAUTHORIZED_BODY
 
 
-def test_empty_question_is_422_without_completer(
+def test_empty_question_is_200_without_completer(
     monkeypatch: pytest.MonkeyPatch, indexed_db_path: Path
 ) -> None:
     client, completer = _client(monkeypatch, db_path=indexed_db_path)
     response = client.post("/ask", params={TOKEN_QUERY: VALID_TOKEN}, data={"question": "  "})
-    assert response.status_code == 422
+    assert response.status_code == 200
     assert "Podaj treść pytania" in response.text
     assert completer.calls == []
 

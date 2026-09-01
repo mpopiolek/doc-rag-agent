@@ -31,11 +31,13 @@ def create_app(
     completer: Any = None,
     db_path: str | Path | None = None,
     embedder: Any = None,
+    seed_dir: str | Path | None = None,
 ) -> FastAPI:
     application = FastAPI()
     application.state.completer = completer
     application.state.db_path = db_path
     application.state.embedder = embedder
+    application.state.seed_dir = seed_dir
 
     @application.middleware("http")
     async def require_query_token(request: Request, call_next):
@@ -101,7 +103,12 @@ def create_app(
         end_char: int = 0,
     ) -> HTMLResponse:
         try:
-            overlay = load_source_overlay(source, start_char, end_char)
+            overlay = load_source_overlay(
+                source,
+                start_char,
+                end_char,
+                seed_dir=application.state.seed_dir,
+            )
         except SourceOverlayError as exc:
             return HTMLResponse(exc.public_message, status_code=exc.status_code)
         return templates.TemplateResponse(
