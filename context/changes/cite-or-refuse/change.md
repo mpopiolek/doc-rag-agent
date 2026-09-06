@@ -1,7 +1,7 @@
 ---
 change_id: cite-or-refuse
 title: Cite or refuse
-status: implementing
+status: implemented
 created: 2026-09-04
 updated: 2026-09-06
 archived_at: null

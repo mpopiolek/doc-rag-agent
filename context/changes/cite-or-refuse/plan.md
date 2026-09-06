@@ -187,11 +187,11 @@ Brak migracji danych. Szablon jest partialem HTMX; twarde odświeżenie strony c
 
 #### Automated
 
-- [x] 2.1 `uv run pytest tests/web/test_ask.py tests/web/test_source.py tests/cited_answer -q` przechodzi
-- [x] 2.2 `uv run pytest -q` (cały suite) przechodzi
-- [x] 2.5 Pusty formularz, brak indeksu i błąd Completera nie zawierają `class="answer-card"`
+- [x] 2.1 `uv run pytest tests/web/test_ask.py tests/web/test_source.py tests/cited_answer -q` przechodzi — e0eacb2
+- [x] 2.2 `uv run pytest -q` (cały suite) przechodzi — e0eacb2
+- [x] 2.5 Pusty formularz, brak indeksu i błąd Completera nie zawierają `class="answer-card"` — e0eacb2
 
 #### Manual
 
-- [x] 2.3 Nonsens dopisuje pytanie do historii sesji; pusty submit nie
-- [x] 2.4 Po odmowie złote pytanie nadal cytuje i dodaje drugi wiersz historii
+- [x] 2.3 Nonsens dopisuje pytanie do historii sesji; pusty submit nie — e0eacb2
+- [x] 2.4 Po odmowie złote pytanie nadal cytuje i dodaje drugi wiersz historii — e0eacb2
