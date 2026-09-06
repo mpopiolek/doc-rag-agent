@@ -3,7 +3,7 @@ project: doc-rag-agent
 version: 1
 status: draft
 created: 2026-08-24
-updated: 2026-09-01
+updated: 2026-09-06
 prd_version: 1
 main_goal: market-feedback
 top_blocker: skills
@@ -32,7 +32,7 @@ Analityk HIS musi pod presją dyżuru odpowiedzieć klinice z wiążącej proced
 | F-01 | minimal-token-gate | (fundament) wejście na ekran pytania na localhost wymaga ważnego tokenu | — | FR-001 | done |
 | F-02 | seed-retrieval-contract | (fundament) korpus seed jest zaindeksowany; wyszukiwanie zwraca plik i zakres fragmentu | — | FR-002 | done |
 | S-01 | first-cited-answer | zadać pytanie z dyżuru i zobaczyć kartę z 1-3 cytatami oraz otwarty fragment źródła | F-01, F-02 | US-01, FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008 | done |
-| S-02 | cite-or-refuse | dostać odmowę „nie wiem” zamiast rady, gdy nie ma cytatu z pliku | S-01 | FR-009 | proposed |
+| S-02 | cite-or-refuse | dostać odmowę „nie wiem” zamiast rady, gdy nie ma cytatu z pliku | S-01 | FR-009 | in-progress |
 | S-03 | hitl-note-flag | poprosić o notatkę albo flagę do przeglądu i zatwierdzić albo odrzucić akcję | S-01 | FR-012 | proposed |
 | S-04 | offline-eval-trace | uruchomić offline eval 10-20 pytań i zobaczyć ślad żądania ze spanami narzędzi | S-01 | FR-010, FR-011 | proposed |
 
@@ -110,7 +110,7 @@ Fundamenty poniżej zakładają, że te elementy są obecne i NIE tworzą ich po
 - **Blokady:** —
 - **Niewiadome:** —
 - **Ryzyko:** Osobna ścieżka od US-01, żeby bramka tak/nie nie zginęła w szczęśliwej ścieżce cytatu; zależy od tej samej pętli pytania co S-01.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-03: Notatka albo flaga z zatwierdzeniem
 
