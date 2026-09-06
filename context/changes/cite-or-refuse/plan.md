@@ -175,23 +175,23 @@ Brak migracji danych. Szablon jest partialem HTMX; twarde odświeżenie strony c
 
 #### Automated
 
-- [x] 1.1 `uv run pytest tests/web/test_ask.py -q` przechodzi po zmianie `refuse.html`
-- [x] 1.2 Szablon odmowy to `article.answer-card` z `data-answer-kind="empty"` i copy „nie wiem”, bez listy cytatów
+- [x] 1.1 `uv run pytest tests/web/test_ask.py -q` przechodzi po zmianie `refuse.html` — b955bbd
+- [x] 1.2 Szablon odmowy to `article.answer-card` z `data-answer-kind="empty"` i copy „nie wiem”, bez listy cytatów — b955bbd
 
 #### Manual
 
-- [x] 1.3 Nonsens w UI pokazuje kartę odmowy; złote pytanie nadal kartę cytatu
-- [x] 1.4 Pusty formularz, brak indeksu i błąd Completera nie używają chrome karty FR-009
+- [x] 1.3 Nonsens w UI pokazuje kartę odmowy; złote pytanie nadal kartę cytatu — b955bbd
+- [x] 1.4 Pusty formularz, brak indeksu i błąd Completera nie używają chrome karty FR-009 — b955bbd
 
 ### Phase 2: Kontrakt testów bramki
 
 #### Automated
 
-- [ ] 2.1 `uv run pytest tests/web/test_ask.py tests/web/test_source.py tests/cited_answer -q` przechodzi
-- [ ] 2.2 `uv run pytest -q` (cały suite) przechodzi
-- [ ] 2.5 Pusty formularz, brak indeksu i błąd Completera nie zawierają `class="answer-card"`
+- [x] 2.1 `uv run pytest tests/web/test_ask.py tests/web/test_source.py tests/cited_answer -q` przechodzi
+- [x] 2.2 `uv run pytest -q` (cały suite) przechodzi
+- [x] 2.5 Pusty formularz, brak indeksu i błąd Completera nie zawierają `class="answer-card"`
 
 #### Manual
 
-- [ ] 2.3 Nonsens dopisuje pytanie do historii sesji; pusty submit nie
-- [ ] 2.4 Po odmowie złote pytanie nadal cytuje i dodaje drugi wiersz historii
+- [x] 2.3 Nonsens dopisuje pytanie do historii sesji; pusty submit nie
+- [x] 2.4 Po odmowie złote pytanie nadal cytuje i dodaje drugi wiersz historii

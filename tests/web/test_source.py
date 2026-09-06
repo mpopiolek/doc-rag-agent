@@ -155,9 +155,15 @@ def test_invented_field_ask_is_refusal_html(
         data={"question": GOLDEN_QUESTION},
     )
     assert response.status_code == 200
+    assert '<article class="answer-card" data-answer-kind="empty">' in response.text
+    assert 'class="answer-card"' in response.text
     assert 'data-answer-kind="empty"' in response.text
     assert FAKE_FIELD not in response.text
     assert "nie wiem" in response.text
+    assert 'data-answer-kind="cited"' not in response.text
+    assert "citations" not in response.text
+    assert "citation-link" not in response.text
+    assert "data-source" not in response.text
 
 
 def test_grounded_field_may_appear_on_card(

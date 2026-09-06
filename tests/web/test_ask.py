@@ -66,6 +66,7 @@ def test_empty_question_is_200_without_completer(
     assert response.status_code == 200
     assert "Podaj treść pytania" in response.text
     assert completer.calls == []
+    assert 'class="answer-card"' not in response.text
 
 
 def test_golden_question_card_contains_source(
@@ -98,9 +99,15 @@ def test_nonsense_refuses_without_completer(
         data={"question": NONSENSE_QUESTION},
     )
     assert response.status_code == 200
+    assert '<article class="answer-card" data-answer-kind="empty">' in response.text
+    assert 'class="answer-card"' in response.text
     assert 'data-answer-kind="empty"' in response.text
     assert "nie wiem" in response.text
+    assert 'data-answer-kind="cited"' not in response.text
     assert 'data-answer-kind="index-unavailable"' not in response.text
+    assert "citations" not in response.text
+    assert "citation-link" not in response.text
+    assert "data-source" not in response.text
     assert completer.calls == []
 
 
@@ -117,6 +124,7 @@ def test_missing_index_is_not_refusal(monkeypatch: pytest.MonkeyPatch, tmp_path:
     assert 'data-answer-kind="empty"' not in response.text
     assert "nie wiem" not in response.text.lower()
     assert completer.calls == []
+    assert 'class="answer-card"' not in response.text
 
 
 def test_completer_error_is_not_refusal(
@@ -140,9 +148,12 @@ def test_completer_error_is_not_refusal(
         data={"question": GOLDEN_QUESTION},
     )
     assert response.status_code == 200
+    assert 'data-answer-kind="completer-failed"' in response.text
     assert "nie udało się złożyć odpowiedzi" in response.text
+    assert 'data-answer-kind="empty"' not in response.text
     assert "nie wiem" not in response.text.lower()
     assert "Traceback" not in response.text
+    assert 'class="answer-card"' not in response.text
 
 
 def test_mock_embedder_does_not_hit_network_when_api_key_set(
