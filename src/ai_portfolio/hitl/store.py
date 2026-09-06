@@ -131,7 +131,6 @@ class HitlStore:
                 "UPDATE actions SET status = 'approved' WHERE id = ?",
                 (pending_id,),
             )
-            conn.commit()
             citations = _citations_from_json(row["citations"])
             append_approved(
                 self.log_path,
@@ -140,6 +139,7 @@ class HitlStore:
                 body=row["body"],
                 citations=citations,
             )
+            conn.commit()
         finally:
             conn.close()
 

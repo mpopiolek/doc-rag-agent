@@ -1,7 +1,7 @@
 ---
 change_id: hitl-note-flag
 title: Hitl note flag
-status: implementing
+status: impl_reviewed
 created: 2026-09-06
 updated: 2026-09-06
 archived_at: null
