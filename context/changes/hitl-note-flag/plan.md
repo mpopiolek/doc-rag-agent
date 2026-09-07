@@ -207,14 +207,14 @@ Nowy plik `.data/hitl.db` (tworzony przy pierwszym request). Brak migracji `retr
 
 #### Automated
 
-- [x] 2.1 `uv run pytest tests/web/test_hitl.py tests/web/test_ask.py tests/web/test_source.py tests/hitl -q` przechodzi
-- [x] 2.2 `uv run pytest -q` przechodzi
-- [x] 2.3 `/hitl/*` bez tokenu zwraca 401
-- [x] 2.4 Odmowa z panelem HITL nadal bez `citations` / `citation-link` / `data-source` i z copy „nie wiem”
-- [x] 2.8 Pusty formularz, brak indeksu i błąd Completera bez `data-hitl-state` / `#hitl-panel`
+- [x] 2.1 `uv run pytest tests/web/test_hitl.py tests/web/test_ask.py tests/web/test_source.py tests/hitl -q` przechodzi — 1223db9
+- [x] 2.2 `uv run pytest -q` przechodzi — 1223db9
+- [x] 2.3 `/hitl/*` bez tokenu zwraca 401 — 1223db9
+- [x] 2.4 Odmowa z panelem HITL nadal bez `citations` / `citation-link` / `data-source` i z copy „nie wiem” — 1223db9
+- [x] 2.8 Pusty formularz, brak indeksu i błąd Completera bez `data-hitl-state` / `#hitl-panel` — 1223db9
 
 #### Manual
 
-- [x] 2.5 Złote pytanie: notatka → waiting → zatwierdź → wpis w `.data/hitl-log.md`
-- [x] 2.6 Nonsens: flaga → odrzuć → brak wpisu; można poprosić ponownie
-- [x] 2.7 Overlay cytatu działa przy widocznym panelu HITL; historia sesji nie puchnie od klików HITL
+- [x] 2.5 Złote pytanie: notatka → waiting → zatwierdź → wpis w `.data/hitl-log.md` — 1223db9
+- [x] 2.6 Nonsens: flaga → odrzuć → brak wpisu; można poprosić ponownie — 1223db9
+- [x] 2.7 Overlay cytatu działa przy widocznym panelu HITL; historia sesji nie puchnie od klików HITL — 1223db9
