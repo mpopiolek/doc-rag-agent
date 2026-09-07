@@ -67,6 +67,8 @@ def test_empty_question_is_200_without_completer(
     assert "Podaj treść pytania" in response.text
     assert completer.calls == []
     assert 'class="answer-card"' not in response.text
+    assert "data-hitl-state" not in response.text
+    assert 'id="hitl-panel"' not in response.text
 
 
 def test_golden_question_card_contains_source(
@@ -83,6 +85,11 @@ def test_golden_question_card_contains_source(
     assert 'data-answer-kind="cited"' in response.text
     assert GOLDEN_SOURCE in response.text
     assert completer.prose in response.text
+    assert "Zapisz notatkę" in response.text
+    assert "Oznacz do przeglądu" in response.text
+    assert "Źródła:" in response.text
+    assert 'id="hitl-note-body"' in response.text
+    assert 'data-prefill="' in response.text
     assert 'data-source="' in response.text
     assert "data-start-char=" in response.text
     assert "data-end-char=" in response.text
@@ -103,6 +110,8 @@ def test_nonsense_refuses_without_completer(
     assert 'class="answer-card"' in response.text
     assert 'data-answer-kind="empty"' in response.text
     assert "nie wiem" in response.text
+    assert "Zapisz notatkę" not in response.text
+    assert "Oznacz do przeglądu" in response.text
     assert 'data-answer-kind="cited"' not in response.text
     assert 'data-answer-kind="index-unavailable"' not in response.text
     assert "citations" not in response.text
@@ -125,6 +134,8 @@ def test_missing_index_is_not_refusal(monkeypatch: pytest.MonkeyPatch, tmp_path:
     assert "nie wiem" not in response.text.lower()
     assert completer.calls == []
     assert 'class="answer-card"' not in response.text
+    assert "data-hitl-state" not in response.text
+    assert 'id="hitl-panel"' not in response.text
 
 
 def test_completer_error_is_not_refusal(
@@ -154,6 +165,8 @@ def test_completer_error_is_not_refusal(
     assert "nie wiem" not in response.text.lower()
     assert "Traceback" not in response.text
     assert 'class="answer-card"' not in response.text
+    assert "data-hitl-state" not in response.text
+    assert 'id="hitl-panel"' not in response.text
 
 
 def test_mock_embedder_does_not_hit_network_when_api_key_set(

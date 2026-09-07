@@ -70,3 +70,10 @@ def test_form_posts_ask_with_token_query(client: TestClient) -> None:
     assert f'hx-post="/ask?token={VALID_TOKEN}"' in html
     assert f'action="/ask?token={VALID_TOKEN}"' in html
     assert GOLDEN_QUESTION in html
+    assert 'id="preset-question"' in html
+    assert "Gotowe pytania z dyżuru" in html
+    assert "Gdzie w HIS zaznaczam zgodę świadomą przed badaniem?" in html
+    assert "xyzzyplughxyzzy" in html
+    assert 'id="clear-question"' in html
+    assert "Wyczyść" in html
+    assert "#question { flex: 1;" in html

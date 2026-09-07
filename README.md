@@ -42,6 +42,8 @@ Otwórz sesję:
 
 Zamień `change-me` na ten sam sekret co w `AI_PORTFOLIO_TOKEN`. Bez `?token=` albo ze złym tokenem serwer zwraca 401.
 
+Po karcie cytatu widać panel HITL: **Zapisz notatkę** (możesz poprawić treść) albo **Oznacz do przeglądu**, potem Zatwierdź albo Odrzuć. Po odmowie („nie wiem”) jest tylko oznaczenie do przeglądu. Zatwierdzenie dopisuje wpis do `.data/hitl-log.md` (i SQLite `.data/hitl.db`); odrzucenie nic nie zapisuje i pozwala spróbować ponownie. Trasy `/hitl/*` też wymagają `?token=`.
+
 Do karty z cytatami (embedding zapytania w `search` oraz Completer) ustaw `OPENROUTER_API_KEY`. Domyślna baza to `https://openrouter.ai/api/v1` (`OPENROUTER_API_URL`). Przy tym hoście samo `OPENAI_API_KEY` nie wystarczy — aplikacja go ignoruje. `OPENAI_API_KEY` działa tylko gdy baza nie jest OpenRouter. Opcjonalnie `OPENAI_CHAT_MODEL` (domyślnie `gpt-4o-mini`, z prefiksem `openai/` na OpenRouter).
 
 Domyślny access log uvicornu zapisuje pełny URL, w tym `?token=`. Na localhost to akceptowalne; jeśli zbierasz logi procesu, uruchom uvicorn z `--no-access-log`.

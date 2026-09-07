@@ -194,27 +194,27 @@ Nowy plik `.data/hitl.db` (tworzony przy pierwszym request). Brak migracji `retr
 
 #### Automated
 
-- [x] 1.1 `uv run pytest tests/hitl -q` przechodzi
-- [x] 1.2 Approve notatki zapisuje SQLite i dopisuje pytanie oraz body do `.md`
-- [x] 1.3 Approve flagi nie wymaga body; reject nie tworzy `approved` ani wpisu w `.md`
-- [x] 1.4 Pusty body notatki nie tworzy waiting; drugie request zostawia co najwyżej jeden waiting
+- [x] 1.1 `uv run pytest tests/hitl -q` przechodzi — 818dcc7
+- [x] 1.2 Approve notatki zapisuje SQLite i dopisuje pytanie oraz body do `.md` — 818dcc7
+- [x] 1.3 Approve flagi nie wymaga body; reject nie tworzy `approved` ani wpisu w `.md` — 818dcc7
+- [x] 1.4 Pusty body notatki nie tworzy waiting; drugie request zostawia co najwyżej jeden waiting — 818dcc7
 
 #### Manual
 
-- [x] 1.5 Faza domeny nie wymaga UI — pomiń albo potwierdź store na `tmp`
+- [x] 1.5 Faza domeny nie wymaga UI — pomiń albo potwierdź store na `tmp` — 818dcc7
 
 ### Phase 2: Panel i trasy na kartach wyniku
 
 #### Automated
 
-- [ ] 2.1 `uv run pytest tests/web/test_hitl.py tests/web/test_ask.py tests/web/test_source.py tests/hitl -q` przechodzi
-- [ ] 2.2 `uv run pytest -q` przechodzi
-- [ ] 2.3 `/hitl/*` bez tokenu zwraca 401
-- [ ] 2.4 Odmowa z panelem HITL nadal bez `citations` / `citation-link` / `data-source` i z copy „nie wiem”
-- [ ] 2.8 Pusty formularz, brak indeksu i błąd Completera bez `data-hitl-state` / `#hitl-panel`
+- [x] 2.1 `uv run pytest tests/web/test_hitl.py tests/web/test_ask.py tests/web/test_source.py tests/hitl -q` przechodzi
+- [x] 2.2 `uv run pytest -q` przechodzi
+- [x] 2.3 `/hitl/*` bez tokenu zwraca 401
+- [x] 2.4 Odmowa z panelem HITL nadal bez `citations` / `citation-link` / `data-source` i z copy „nie wiem”
+- [x] 2.8 Pusty formularz, brak indeksu i błąd Completera bez `data-hitl-state` / `#hitl-panel`
 
 #### Manual
 
-- [ ] 2.5 Złote pytanie: notatka → waiting → zatwierdź → wpis w `.data/hitl-log.md`
-- [ ] 2.6 Nonsens: flaga → odrzuć → brak wpisu; można poprosić ponownie
-- [ ] 2.7 Overlay cytatu działa przy widocznym panelu HITL; historia sesji nie puchnie od klików HITL
+- [x] 2.5 Złote pytanie: notatka → waiting → zatwierdź → wpis w `.data/hitl-log.md`
+- [x] 2.6 Nonsens: flaga → odrzuć → brak wpisu; można poprosić ponownie
+- [x] 2.7 Overlay cytatu działa przy widocznym panelu HITL; historia sesji nie puchnie od klików HITL

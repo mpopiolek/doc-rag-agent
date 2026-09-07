@@ -1,0 +1,69 @@
+<div id="hitl-panel" data-hitl-state="{{ hitl_state }}">
+  {% if hitl_state == "waiting" %}
+  <p>Oczekuje na zatwierdzenie</p>
+  {% if note_prefill %}
+  <p>Podgląd zapisu:</p>
+  <pre class="hitl-preview">{{ note_prefill }}</pre>
+  {% endif %}
+  <form>
+    <input type="hidden" name="pending_id" value="{{ pending_id }}">
+    <input type="hidden" name="question" value="{{ question }}">
+    <input type="hidden" name="allow_note" value="{{ 1 if allow_note else 0 }}">
+    {% for hit in hits %}
+    <input type="hidden" name="source" value="{{ hit.source }}">
+    <input type="hidden" name="start_char" value="{{ hit.start_char }}">
+    <input type="hidden" name="end_char" value="{{ hit.end_char }}">
+    {% endfor %}
+    <p>
+      <button type="submit"
+              hx-post="/hitl/approve?token={{ token }}"
+              hx-target="#hitl-panel"
+              hx-swap="outerHTML">Zatwierdź</button>
+      <button type="submit"
+              hx-post="/hitl/reject?token={{ token }}"
+              hx-target="#hitl-panel"
+              hx-swap="outerHTML">Odrzuć</button>
+    </p>
+  </form>
+  {% elif hitl_state == "approved" %}
+  <p>Zatwierdzono. Zapisano w dzienniku HITL.</p>
+  {% else %}
+  {% if hitl_state == "rejected" %}
+  <p>Odrzucono. Nic nie zapisano.</p>
+  {% endif %}
+  {% if hitl_error %}
+  <p>{{ hitl_error }}</p>
+  {% endif %}
+  <form>
+    <input type="hidden" name="question" value="{{ question }}">
+    <input type="hidden" name="allow_note" value="{{ 1 if allow_note else 0 }}">
+    {% for hit in hits %}
+    <input type="hidden" name="source" value="{{ hit.source }}">
+    <input type="hidden" name="start_char" value="{{ hit.start_char }}">
+    <input type="hidden" name="end_char" value="{{ hit.end_char }}">
+    {% endfor %}
+    {% if allow_note %}
+    <p>
+      <label for="hitl-note-body">Treść notatki (pytanie i źródła z karty)</label><br>
+      <textarea id="hitl-note-body" name="body" rows="10" data-prefill="{{ note_prefill }}">{{ note_prefill }}</textarea>
+    </p>
+    {% endif %}
+    <p>
+      {% if allow_note %}
+      <button type="submit"
+              name="kind"
+              value="note"
+              hx-post="/hitl/request?token={{ token }}"
+              hx-target="#hitl-panel"
+              hx-swap="outerHTML">Zapisz notatkę</button>
+      {% endif %}
+      <button type="submit"
+              name="kind"
+              value="flag"
+              hx-post="/hitl/request?token={{ token }}"
+              hx-target="#hitl-panel"
+              hx-swap="outerHTML">Oznacz do przeglądu</button>
+    </p>
+  </form>
+  {% endif %}
+</div>

@@ -10,6 +10,16 @@
     .htmx-request.htmx-indicator, .htmx-request .htmx-indicator { display: inline; }
     #session-history:empty::after { content: "(pusta)"; color: #666; }
     dialog { max-width: 48rem; }
+    .question-field { display: flex; gap: 0.5rem; align-items: stretch; margin: 0.35rem 0 0; }
+    #question { flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 0.45rem 0.6rem; }
+    #hitl-note-body, .hitl-preview {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 10rem;
+      padding: 0.5rem 0.6rem;
+      font: inherit;
+    }
+    .hitl-preview { white-space: pre-wrap; background: #f4f4f4; min-height: 0; }
   </style>
 </head>
 <body>
@@ -30,13 +40,30 @@
         hx-swap="innerHTML"
         hx-indicator="#searching">
     <p>
-      <button type="button" id="preset-question">
-        Gdzie w systemie ustawiam status skierowania po przyjęciu pacjenta?
-      </button>
+      <label for="preset-question">Gotowe pytania z dyżuru</label>
+      <select id="preset-question">
+        <option value="">Wybierz pytanie…</option>
+        <optgroup label="Z procedur seed">
+          <option>Gdzie w systemie ustawiam status skierowania po przyjęciu pacjenta?</option>
+          <option>Gdzie w HIS zaznaczam zgodę świadomą przed badaniem?</option>
+          <option>Klinika dzwoni, że nie ma zgody na diagnostykę - co mam im powiedzieć, żeby nie odpalali zlecenia?</option>
+          <option>Przyszedł błąd HL7 przy wyniku lab - gdzie to sprawdzam, a nie ruszam przyjęcia?</option>
+          <option>Czy status skierowania mogę zmienić z karty zleceń laboratoryjnych?</option>
+        </optgroup>
+        <optgroup label="Poza korpusem">
+          <option>xyzzyplughxyzzy</option>
+          <option>Jaki ICD wpisać przy zapaleniu płuc?</option>
+          <option>Gdzie w systemie jest PESEL pacjenta Kowalskiego?</option>
+          <option>Jak zresetować hasło lekarzowi na dyżurze?</option>
+        </optgroup>
+      </select>
     </p>
     <p>
-      <label for="question">Pytanie z dyżuru</label><br>
-      <input id="question" name="question" type="text" autocomplete="off">
+      <label for="question">Pytanie z dyżuru</label>
+      <span class="question-field">
+        <input id="question" name="question" type="text" autocomplete="off">
+        <button type="button" id="clear-question">Wyczyść</button>
+      </span>
     </p>
     <p>
       <button type="submit">Wyślij</button>
@@ -57,13 +84,21 @@
       const form = document.getElementById("ask-form");
       const input = document.getElementById("question");
       const preset = document.getElementById("preset-question");
+      const clearQuestion = document.getElementById("clear-question");
       const history = document.getElementById("session-history");
       const overlay = document.getElementById("source-overlay");
-      const GOLDEN = "Gdzie w systemie ustawiam status skierowania po przyjęciu pacjenta?";
 
-      preset.addEventListener("click", function () {
-        input.value = GOLDEN;
+      preset.addEventListener("change", function () {
+        const text = preset.value.trim();
+        if (!text) return;
+        input.value = text;
         form.requestSubmit();
+      });
+
+      clearQuestion.addEventListener("click", function () {
+        input.value = "";
+        preset.value = "";
+        input.focus();
       });
 
       form.addEventListener("htmx:afterRequest", function (event) {
@@ -76,9 +111,22 @@
       });
 
       document.body.addEventListener("htmx:afterSwap", function (event) {
-        if (event.detail.target === overlay) {
+        const root = event.detail.target;
+        if (root === overlay) {
           overlay.showModal();
         }
+        const areas = [];
+        if (root && root.getAttribute && root.hasAttribute("data-prefill") && root.tagName === "TEXTAREA") {
+          areas.push(root);
+        }
+        if (root && root.querySelectorAll) {
+          root.querySelectorAll("textarea[data-prefill]").forEach(function (node) {
+            areas.push(node);
+          });
+        }
+        areas.forEach(function (ta) {
+          ta.value = ta.getAttribute("data-prefill") || "";
+        });
       });
     })();
   </script>
