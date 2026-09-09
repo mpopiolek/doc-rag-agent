@@ -1,10 +1,10 @@
 ---
 change_id: hitl-note-flag
 title: Hitl note flag
-status: impl_reviewed
+status: archived
 created: 2026-09-06
 updated: 2026-09-09
-archived_at: null
+archived_at: 2026-09-09T20:42:51Z
 ---
 
 ## Notes
