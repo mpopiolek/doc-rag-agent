@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import sqlite3
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -270,6 +271,15 @@ def create_app(
                 hitl_error="Wybierz notatkę albo flagę.",
                 allow_note=allow_note,
             )
+        if kind == "note" and not allow_note:
+            return hitl_panel(
+                http_request,
+                hitl_state="idle",
+                question=question,
+                hits=hits,
+                hitl_error="Na tej karcie można tylko oznaczyć do przeglądu.",
+                allow_note=False,
+            )
         try:
             pending_id = hitl_store().request(kind, question, body=body, citations=hits)
         except HitlValidationError:
@@ -279,7 +289,17 @@ def create_app(
                 question=question,
                 hits=hits,
                 hitl_error="Treść notatki nie może być pusta.",
-                allow_note=True,
+                allow_note=allow_note,
+            )
+        except (OSError, sqlite3.Error):
+            logger.exception("HITL store I/O failed")
+            return hitl_panel(
+                http_request,
+                hitl_state="idle",
+                question=question,
+                hits=hits,
+                hitl_error="Nie udało się zapisać. Spróbuj ponownie.",
+                allow_note=allow_note,
             )
         return hitl_panel(
             http_request,
@@ -294,6 +314,13 @@ def create_app(
     @application.post("/hitl/approve")
     async def hitl_approve(http_request: Request) -> HTMLResponse:
         form = await http_request.form()
+        question = str(form.get("question") or "")
+        hits = _zip_hits(
+            list(form.getlist("source")),
+            list(form.getlist("start_char")),
+            list(form.getlist("end_char")),
+        )
+        allow_note = _parse_allow_note(form, hits)
         try:
             pending_id = int(str(form.get("pending_id") or ""))
             hitl_store().approve(pending_id)
@@ -301,7 +328,20 @@ def create_app(
             return hitl_panel(
                 http_request,
                 hitl_state="idle",
+                question=question,
+                hits=hits,
                 hitl_error="Brak oczekującej prośby do zatwierdzenia.",
+                allow_note=allow_note,
+            )
+        except (OSError, sqlite3.Error):
+            logger.exception("HITL store I/O failed")
+            return hitl_panel(
+                http_request,
+                hitl_state="idle",
+                question=question,
+                hits=hits,
+                hitl_error="Nie udało się zapisać. Spróbuj ponownie.",
+                allow_note=allow_note,
             )
         return hitl_panel(http_request, hitl_state="approved")
 
@@ -325,6 +365,16 @@ def create_app(
                 question=question,
                 hits=hits,
                 hitl_error="Brak oczekującej prośby do odrzucenia.",
+                allow_note=allow_note,
+            )
+        except (OSError, sqlite3.Error):
+            logger.exception("HITL store I/O failed")
+            return hitl_panel(
+                http_request,
+                hitl_state="idle",
+                question=question,
+                hits=hits,
+                hitl_error="Nie udało się zapisać. Spróbuj ponownie.",
                 allow_note=allow_note,
             )
         return hitl_panel(

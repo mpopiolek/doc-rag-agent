@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ai_portfolio.cited_answer import MockCompleter
+from ai_portfolio.hitl.store import HitlStore
 from ai_portfolio.retrieval.db import init_db
 from ai_portfolio.retrieval.embeddings import MockEmbedder
 from ai_portfolio.retrieval.indexer import index_seed
@@ -203,10 +204,102 @@ def test_empty_note_stays_idle_without_waiting(
     response = client.post(
         "/hitl/request",
         params={TOKEN_QUERY: VALID_TOKEN},
-        data={"kind": "note", "question": GOLDEN_QUESTION, "body": "   "},
+        data={
+            "kind": "note",
+            "question": GOLDEN_QUESTION,
+            "body": "   ",
+            "allow_note": "1",
+            "source": GOLDEN_SOURCE,
+            "start_char": "10",
+            "end_char": "40",
+        },
     )
     assert response.status_code == 200
     assert 'data-hitl-state="idle"' in response.text
     assert "Treść notatki nie może być pusta." in response.text
     assert 'data-hitl-state="waiting"' not in response.text
+    assert not (tmp_path / "hitl-log.md").exists()
+
+
+def test_approve_io_error_stays_idle_without_500(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, indexed_db_path: Path
+) -> None:
+    client = _client(monkeypatch, tmp_path, db_path=indexed_db_path)
+    requested = client.post(
+        "/hitl/request",
+        params={TOKEN_QUERY: VALID_TOKEN},
+        data={
+            "kind": "flag",
+            "question": GOLDEN_QUESTION,
+            "allow_note": "1",
+            "source": GOLDEN_SOURCE,
+            "start_char": "10",
+            "end_char": "40",
+        },
+    )
+
+    def boom(self: HitlStore, pending_id: int) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(HitlStore, "approve", boom)
+    response = client.post(
+        "/hitl/approve",
+        params={TOKEN_QUERY: VALID_TOKEN},
+        data={
+            "pending_id": _pending_id(requested.text),
+            "question": GOLDEN_QUESTION,
+            "allow_note": "1",
+            "source": GOLDEN_SOURCE,
+            "start_char": "10",
+            "end_char": "40",
+        },
+    )
+    assert response.status_code == 200
+    assert 'data-hitl-state="idle"' in response.text
+    assert "Nie udało się zapisać. Spróbuj ponownie." in response.text
+    assert "Zapisz notatkę" in response.text
+    assert not (tmp_path / "hitl-log.md").exists()
+
+
+def test_stale_approve_keeps_note_button(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, indexed_db_path: Path
+) -> None:
+    client = _client(monkeypatch, tmp_path, db_path=indexed_db_path)
+    response = client.post(
+        "/hitl/approve",
+        params={TOKEN_QUERY: VALID_TOKEN},
+        data={
+            "pending_id": "99999",
+            "question": GOLDEN_QUESTION,
+            "allow_note": "1",
+            "source": GOLDEN_SOURCE,
+            "start_char": "10",
+            "end_char": "40",
+        },
+    )
+    assert response.status_code == 200
+    assert 'data-hitl-state="idle"' in response.text
+    assert "Brak oczekującej prośby do zatwierdzenia." in response.text
+    assert "Zapisz notatkę" in response.text
+
+
+def test_refuse_note_kind_stays_flag_only(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, indexed_db_path: Path
+) -> None:
+    client = _client(monkeypatch, tmp_path, db_path=indexed_db_path)
+    response = client.post(
+        "/hitl/request",
+        params={TOKEN_QUERY: VALID_TOKEN},
+        data={
+            "kind": "note",
+            "question": NONSENSE_QUESTION,
+            "body": "nie powinno powstać waiting",
+        },
+    )
+    assert response.status_code == 200
+    assert 'data-hitl-state="idle"' in response.text
+    assert 'data-hitl-state="waiting"' not in response.text
+    assert "Na tej karcie można tylko oznaczyć do przeglądu." in response.text
+    assert "Zapisz notatkę" not in response.text
+    assert "hitl-note-body" not in response.text
     assert not (tmp_path / "hitl-log.md").exists()

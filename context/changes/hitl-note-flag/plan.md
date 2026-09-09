@@ -18,7 +18,7 @@ Sesja to `POST /ask` → partial HTML w `#answer`. Completer ma kontrakt „nie 
 
 ## Pożądany stan końcowy
 
-Po karcie `cited` albo `empty` widać panel HITL. Analityk wybiera notatkę albo flagę; notatka ma edytowalny tekst (prefill = treść pytania); flaga nie wymaga treści. Po „poproś” panel przechodzi w waiting z Zatwierdź / Odrzuć — **jeszcze bez** wiersza zatwierdzonego i bez wpisu w `.md`. Zatwierdzenie: trwały wiersz + dopisanie do logu Markdown + komunikat na karcie. Odrzucenie: nic trwałego, waiting znika, znów widać przyciski prośby. Przy odmowie payload nie zawiera cytatów. Jedna oczekująca akcja naraz (nowa prośba zastępuje poprzedni waiting). Pusty formularz, brak indeksu i błąd Completera **bez** panelu HITL.
+Po karcie `cited` albo `empty` widać panel HITL. Analityk wybiera notatkę albo flagę; notatka ma edytowalny tekst (prefill = treść pytania plus cytowane źródła); flaga nie wymaga treści. Po „poproś” panel przechodzi w waiting z Zatwierdź / Odrzuć — **jeszcze bez** wiersza zatwierdzonego i bez wpisu w `.md`. Zatwierdzenie: trwały wiersz + dopisanie do logu Markdown + komunikat na karcie. Odrzucenie: nic trwałego, waiting znika, znów widać przyciski prośby. Przy odmowie payload nie zawiera cytatów. Jedna oczekująca akcja naraz (nowa prośba zastępuje poprzedni waiting). Pusty formularz, brak indeksu i błąd Completera **bez** panelu HITL.
 
 ## Czego NIE robimy
 
@@ -107,7 +107,7 @@ Analityk klika HITL na karcie cytatu i na karcie odmowy, z waiting + approve/rej
 
 **Cel**: Dać miejsce na prośbę i na waiting na tej samej karcie, żeby cytaty / „nie wiem” nie znikały.
 
-**Kontrakt**: Wewnątrz `article.answer-card` region `#hitl-panel` (albo `hx-target` na ten region). Dwa działania: notatka i flaga. Notatka: pole tekstowe, wartość początkowa = pytanie z `/ask`. Flaga: bez wymagania textarea. Odmowa: brak ukrytych cytatów; HTML odmowy (karta + panel) **nie** zawiera podciągów `citations`, `citation-link` ani `data-source` (tak asertują `test_ask.py` i `test_source.py` — nie tylko brak `ul.citations`). Cytat: ukryte pola source/start/end dla hitów karty (wystarczy to, co już jest na `li.citation`). `hx-post` HITL niesie `?token={{ token }}` jak `/ask`. Stany panelu rozróżnialne w HTML: np. `data-hitl-state="idle" | "waiting" | "approved" | "rejected"`. Copy odrzucenia widoczne, bez zapisu.
+**Kontrakt**: Wewnątrz `article.answer-card` region `#hitl-panel` (albo `hx-target` na ten region). Dwa działania: notatka i flaga. Notatka: pole tekstowe, wartość początkowa = pytanie z `/ask` plus lista cytowanych źródeł (plik + zakres). Flaga: bez wymagania textarea. Odmowa: brak ukrytych cytatów; HTML odmowy (karta + panel) **nie** zawiera podciągów `citations`, `citation-link` ani `data-source` (tak asertują `test_ask.py` i `test_source.py` — nie tylko brak `ul.citations`). Cytat: ukryte pola source/start/end dla hitów karty (wystarczy to, co już jest na `li.citation`). `hx-post` HITL niesie `?token={{ token }}` jak `/ask`. Stany panelu rozróżnialne w HTML: np. `data-hitl-state="idle" | "waiting" | "approved" | "rejected"`. Copy odrzucenia widoczne, bez zapisu.
 
 #### 2. Trasy FastAPI
 
@@ -218,3 +218,9 @@ Nowy plik `.data/hitl.db` (tworzony przy pierwszym request). Brak migracji `retr
 - [x] 2.5 Złote pytanie: notatka → waiting → zatwierdź → wpis w `.data/hitl-log.md` — 1223db9
 - [x] 2.6 Nonsens: flaga → odrzuć → brak wpisu; można poprosić ponownie — 1223db9
 - [x] 2.7 Overlay cytatu działa przy widocznym panelu HITL; historia sesji nie puchnie od klików HITL — 1223db9
+
+## Addenda
+
+### 2026-09-09 — Prefill notatki zawiera źródła
+
+Przegląd implementacji (F1): prefill notatki na karcie cytatu to pytanie z `/ask` **oraz** lista hitów (plik + zakres), nie samo pytanie. Zostawione jako kontrakt — log `.data/hitl-log.md` ma kontekst bez ręcznego przepisywania.
