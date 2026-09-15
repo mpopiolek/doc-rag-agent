@@ -47,3 +47,9 @@ Po karcie cytatu widać panel HITL: **Zapisz notatkę** (możesz poprawić treś
 Do karty z cytatami (embedding zapytania w `search` oraz Completer) ustaw `OPENROUTER_API_KEY`. Domyślna baza to `https://openrouter.ai/api/v1` (`OPENROUTER_API_URL`). Przy tym hoście samo `OPENAI_API_KEY` nie wystarczy — aplikacja go ignoruje. `OPENAI_API_KEY` działa tylko gdy baza nie jest OpenRouter. Opcjonalnie `OPENAI_CHAT_MODEL` (domyślnie `gpt-4o-mini`, z prefiksem `openai/` na OpenRouter).
 
 Domyślny access log uvicornu zapisuje pełny URL, w tym `?token=`. Na localhost to akceptowalne; jeśli zbierasz logi procesu, uruchom uvicorn z `--no-access-log`.
+
+## Ślad żądania (Langfuse, opcjonalnie)
+
+Bez `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` aplikacja działa jak dotychczas (ślad jest no-op). Z kluczami każde niepuste `POST /ask` tworzy w Langfuse trace o nazwie `ask` (input = pytanie; output = kind / prose / hit_count). Paczka jest opcjonalna: `uv sync --extra observability` (albo `uv sync --group observability`; `langfuse>=4.15.2`). Opcjonalnie `LANGFUSE_BASE_URL` (domyślnie chmura Langfuse) oraz `LANGFUSE_TRACING_ENVIRONMENT` (np. `development`), żeby lokalne ślady nie mieszały się z produkcją.
+
+Dlaczego Langfuse: screenshot śladu pod FR-011 / CV; bez kluczy CI i lokalny PoC nie wymagają sieci. Completer idzie przez surowy HTTP (OpenRouter), więc instrumentacja jest ręczna (nie drop-in OpenAI SDK) — child spany `search` / `complete` wchodzą w kolejnej fazie.

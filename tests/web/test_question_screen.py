@@ -69,6 +69,8 @@ def test_form_posts_ask_with_token_query(client: TestClient) -> None:
     html = response.text
     assert f'hx-post="/ask?token={VALID_TOKEN}"' in html
     assert f'action="/ask?token={VALID_TOKEN}"' in html
+    assert 'hx-disabled-elt="find button[type=\'submit\']"' in html
+    assert 'hx-sync="this:drop"' in html
     assert GOLDEN_QUESTION in html
     assert 'id="preset-question"' in html
     assert "Gotowe pytania z dyżuru" in html

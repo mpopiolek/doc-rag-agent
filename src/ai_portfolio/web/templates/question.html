@@ -38,7 +38,9 @@
         hx-post="/ask?token={{ token }}"
         hx-target="#answer"
         hx-swap="innerHTML"
-        hx-indicator="#searching">
+        hx-indicator="#searching"
+        hx-disabled-elt="find button[type='submit']"
+        hx-sync="this:drop">
     <p>
       <label for="preset-question">Gotowe pytania z dyżuru</label>
       <select id="preset-question">
@@ -88,6 +90,39 @@
       const history = document.getElementById("session-history");
       const overlay = document.getElementById("source-overlay");
 
+      // Block native full-page POST (htmx AJAX still receives submit) and
+      // drop a second submit while one /ask is already in flight.
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (form.dataset.asking === "1") {
+          event.stopImmediatePropagation();
+          return;
+        }
+        form.dataset.asking = "1";
+      }, true);
+
+      function clearAsking() {
+        form.dataset.asking = "0";
+      }
+
+      form.addEventListener("htmx:afterRequest", function (event) {
+        if (event.target !== form) return;
+        clearAsking();
+        if (!event.detail.successful) return;
+        const text = input.value.trim();
+        if (!text) return;
+        const last = history.lastElementChild;
+        if (last && last.textContent === text) return;
+        const item = document.createElement("li");
+        item.textContent = text;
+        history.appendChild(item);
+      });
+
+      form.addEventListener("htmx:sendError", function (event) {
+        if (event.target !== form) return;
+        clearAsking();
+      });
+
       preset.addEventListener("change", function () {
         const text = preset.value.trim();
         if (!text) return;
@@ -99,15 +134,6 @@
         input.value = "";
         preset.value = "";
         input.focus();
-      });
-
-      form.addEventListener("htmx:afterRequest", function (event) {
-        if (!event.detail.successful) return;
-        const text = input.value.trim();
-        if (!text) return;
-        const item = document.createElement("li");
-        item.textContent = text;
-        history.appendChild(item);
       });
 
       document.body.addEventListener("htmx:afterSwap", function (event) {

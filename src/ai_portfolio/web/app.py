@@ -26,6 +26,7 @@ from ai_portfolio.hitl import (
     HitlStore,
     HitlValidationError,
 )
+from ai_portfolio.tracing import flush, with_trace
 from ai_portfolio.web.gate import TOKEN_QUERY, env_token, tokens_match
 
 UNAUTHORIZED_BODY = "Unauthorized"
@@ -184,49 +185,76 @@ def create_app(
             active_completer = OpenAICompleter()
 
         try:
-            result = answer_question(
-                text,
-                completer=active_completer,
-                embedder=application.state.embedder,
-                db_path=application.state.db_path,
-            )
-        except CompleterError as exc:
-            logger.warning("Completer failed: %s", exc)
-            return templates.TemplateResponse(request, "completer_failed.html", {})
+            with with_trace(
+                name="ask",
+                input={"question": text},
+                metadata={"route": "/ask"},
+                tags=["ask"],
+            ) as root:
+                try:
+                    result = answer_question(
+                        text,
+                        completer=active_completer,
+                        embedder=application.state.embedder,
+                        db_path=application.state.db_path,
+                    )
+                except CompleterError as exc:
+                    logger.warning("Completer failed: %s", exc)
+                    if root is not None:
+                        root.update(
+                            output={"kind": "completer_failed"},
+                            level="ERROR",
+                        )
+                    return templates.TemplateResponse(
+                        request, "completer_failed.html", {}
+                    )
 
-        token = _request_token(request)
-        if result.kind == "cited":
+                if root is not None:
+                    root.update(
+                        output={
+                            "kind": result.kind,
+                            "prose": result.prose,
+                            "hit_count": len(result.hits),
+                        }
+                    )
+
+            token = _request_token(request)
+            if result.kind == "cited":
+                return templates.TemplateResponse(
+                    request,
+                    "answer_card.html",
+                    {
+                        "result": result,
+                        "token": token,
+                        "question": text,
+                        "hits": result.hits,
+                        "hitl_state": "idle",
+                        "pending_id": None,
+                        "hitl_error": "",
+                        "allow_note": True,
+                        "note_prefill": _note_prefill(text, result.hits),
+                    },
+                )
+            if result.kind == "index_unavailable":
+                return templates.TemplateResponse(
+                    request, "index_unavailable.html", {}
+                )
             return templates.TemplateResponse(
                 request,
-                "answer_card.html",
+                "refuse.html",
                 {
-                    "result": result,
                     "token": token,
                     "question": text,
-                    "hits": result.hits,
+                    "hits": (),
                     "hitl_state": "idle",
                     "pending_id": None,
                     "hitl_error": "",
-                    "allow_note": True,
-                    "note_prefill": _note_prefill(text, result.hits),
+                    "allow_note": False,
+                    "note_prefill": "",
                 },
             )
-        if result.kind == "index_unavailable":
-            return templates.TemplateResponse(request, "index_unavailable.html", {})
-        return templates.TemplateResponse(
-            request,
-            "refuse.html",
-            {
-                "token": token,
-                "question": text,
-                "hits": (),
-                "hitl_state": "idle",
-                "pending_id": None,
-                "hitl_error": "",
-                "allow_note": False,
-                "note_prefill": "",
-            },
-        )
+        finally:
+            flush()
 
     @application.get("/source")
     def source_overlay(
