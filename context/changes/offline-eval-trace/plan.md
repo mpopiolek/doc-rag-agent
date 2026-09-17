@@ -92,6 +92,8 @@ Langfuse da się zainicjować no-op; jedno pytanie przez `/ask` tworzy (przy klu
 
 **Uwaga implementacyjna**: Po tej fazie zatrzymaj się na ręczne potwierdzenie śladu z kluczami (jeśli dostępne), zanim przejdziesz do Fazy 2.
 
+**Addendum (impl-review F2):** W tej fazie naprawiono też double-submit formularza `question.html` (`hx-disabled-elt`, `hx-sync`, JS blokujący natywny POST / duplikaty historii), żeby jedno kliknięcie nie mnożyło sesji ani root trace `ask`. Poza oryginalną listą plików; zachowane jako część Fazy 1.
+
 ---
 
 ## Faza 2: Spany bibliotekowe + CallLog
@@ -279,26 +281,26 @@ Brak migracji schematu retrieval/HITL. Nowe artefakty: opcjonalna paczka langfus
 
 #### Automated
 
-- [x] 1.1 Pakiet tracing z no-op bez kluczy istnieje
-- [x] 1.2 pytest przechodzi bez zmiennych Langfuse
-- [x] 1.3 Test: nieaktywny tracing nie zmienia odpowiedzi TestClient /ask
+- [x] 1.1 Pakiet tracing z no-op bez kluczy istnieje — c0a18a6
+- [x] 1.2 pytest przechodzi bez zmiennych Langfuse — c0a18a6
+- [x] 1.3 Test: nieaktywny tracing nie zmienia odpowiedzi TestClient /ask — c0a18a6
 
 #### Manual
 
-- [x] 1.4 Z kluczami Langfuse: jedno pytanie tworzy trace ask
-- [x] 1.5 Bez kluczy: lokalne /ask działa jak przed zmianą
+- [x] 1.4 Z kluczami Langfuse: jedno pytanie tworzy trace ask — c0a18a6
+- [x] 1.5 Bez kluczy: lokalne /ask działa jak przed zmianą — c0a18a6
 
 ### Phase 2: Spany bibliotekowe + CallLog
 
 #### Automated
 
-- [ ] 2.1 Test CallLog po answer_question (search vs early empty)
-- [ ] 2.2 pytest zielone; web nie importuje retrieval
-- [ ] 2.3 Brak regresji MockCompleter cited/refuse
+- [x] 2.1 Test CallLog po answer_question (search vs early empty)
+- [x] 2.2 pytest zielone; web nie importuje retrieval
+- [x] 2.3 Brak regresji MockCompleter cited/refuse
 
 #### Manual
 
-- [ ] 2.4 Langfuse: tree ask z dziećmi search/complete (gdy wołane)
+- [x] 2.4 Langfuse: tree ask z dziećmi search/complete (gdy wołane)
 
 ### Phase 3: Offline eval MVP (mock)
 

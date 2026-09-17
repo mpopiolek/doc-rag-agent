@@ -1,9 +1,13 @@
 from __future__ import annotations
 
-from contextlib import contextmanager, nullcontext
+import logging
+from contextlib import ExitStack, contextmanager
 from typing import Any, Iterator, Sequence
 
+from ai_portfolio.tracing.call_log import record_span
 from ai_portfolio.tracing.init import get_client, is_tracing_active
+
+logger = logging.getLogger(__name__)
 
 ObservationType = str
 
@@ -42,21 +46,39 @@ def with_trace(
         yield None
         return
     client = get_client()
-    assert client is not None
-    kwargs = _observation_kwargs(
-        name=name, as_type=as_type, input=input, metadata=metadata
-    )
-    with client.start_as_current_observation(**kwargs) as span:
-        attr_cm: Any = nullcontext()
+    if client is None:
+        yield None
+        return
+
+    stack = ExitStack()
+    span: Any | None = None
+    try:
+        kwargs = _observation_kwargs(
+            name=name, as_type=as_type, input=input, metadata=metadata
+        )
+        span = stack.enter_context(client.start_as_current_observation(**kwargs))
         if tags:
             try:
                 from langfuse import propagate_attributes
 
-                attr_cm = propagate_attributes(tags=list(tags))
+                stack.enter_context(propagate_attributes(tags=list(tags)))
             except ImportError:
-                attr_cm = nullcontext()
-        with attr_cm:
-            yield span
+                pass
+            except Exception:
+                logger.exception("Langfuse propagate_attributes failed")
+    except Exception:
+        logger.exception("Langfuse trace start failed; continuing without trace")
+        stack.close()
+        yield None
+        return
+
+    try:
+        yield span
+    finally:
+        try:
+            stack.close()
+        except Exception:
+            logger.exception("Langfuse trace exit failed")
 
 
 @contextmanager
@@ -67,18 +89,41 @@ def with_span(
     metadata: dict[str, Any] | None = None,
     as_type: ObservationType = "span",
 ) -> Iterator[Any | None]:
-    """Child observation under the current trace. No-op when tracing is inactive.
+    """Child observation under the current trace.
+
+    Always records ``name`` on an active CallLog (even when Langfuse is
+    inactive). Langfuse observation is no-op without keys / package.
 
     Use specific observation types when known (``retriever``, ``generation``,
     ``embedding``) instead of a generic ``span`` — see Langfuse observation types.
     """
+    record_span(name)
+
     if not is_tracing_active():
         yield None
         return
     client = get_client()
-    assert client is not None
-    kwargs = _observation_kwargs(
-        name=name, as_type=as_type, input=input, metadata=metadata
-    )
-    with client.start_as_current_observation(**kwargs) as span:
+    if client is None:
+        yield None
+        return
+
+    stack = ExitStack()
+    span: Any | None = None
+    try:
+        kwargs = _observation_kwargs(
+            name=name, as_type=as_type, input=input, metadata=metadata
+        )
+        span = stack.enter_context(client.start_as_current_observation(**kwargs))
+    except Exception:
+        logger.exception("Langfuse span start failed; continuing without span")
+        stack.close()
+        yield None
+        return
+
+    try:
         yield span
+    finally:
+        try:
+            stack.close()
+        except Exception:
+            logger.exception("Langfuse span exit failed")
