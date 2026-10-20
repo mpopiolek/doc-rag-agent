@@ -201,22 +201,28 @@ def create_app(
                 except CompleterError as exc:
                     logger.warning("Completer failed: %s", exc)
                     if root is not None:
-                        root.update(
-                            output={"kind": "completer_failed"},
-                            level="ERROR",
-                        )
+                        try:
+                            root.update(
+                                output={"kind": "completer_failed"},
+                                level="ERROR",
+                            )
+                        except Exception:
+                            logger.exception("Langfuse span update failed")
                     return templates.TemplateResponse(
                         request, "completer_failed.html", {}
                     )
 
                 if root is not None:
-                    root.update(
-                        output={
-                            "kind": result.kind,
-                            "prose": result.prose,
-                            "hit_count": len(result.hits),
-                        }
-                    )
+                    try:
+                        root.update(
+                            output={
+                                "kind": result.kind,
+                                "prose": result.prose,
+                                "hit_count": len(result.hits),
+                            }
+                        )
+                    except Exception:
+                        logger.exception("Langfuse span update failed")
 
             token = _request_token(request)
             if result.kind == "cited":

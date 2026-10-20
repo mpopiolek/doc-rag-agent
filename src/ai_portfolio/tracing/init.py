@@ -1,17 +1,24 @@
 from __future__ import annotations
 
+import logging
 import os
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 _client: Any | None = None
 _import_failed = False
 
 
+def _env_value(name: str) -> str:
+    raw = os.environ.get(name, "").strip()
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
+        return raw[1:-1].strip()
+    return raw
+
+
 def _keys_present() -> bool:
-    return bool(
-        os.environ.get("LANGFUSE_PUBLIC_KEY")
-        and os.environ.get("LANGFUSE_SECRET_KEY")
-    )
+    return bool(_env_value("LANGFUSE_PUBLIC_KEY") and _env_value("LANGFUSE_SECRET_KEY"))
 
 
 def is_tracing_active() -> bool:
@@ -29,7 +36,13 @@ def is_tracing_active() -> bool:
         except ImportError:
             _import_failed = True
             return False
-    _client = _get_langfuse_client()
+    try:
+        _client = _get_langfuse_client()
+    except Exception:
+        logger.exception("Langfuse client init failed; tracing disabled")
+        _import_failed = True
+        _client = None
+        return False
     return True
 
 
@@ -49,7 +62,10 @@ def flush() -> None:
     client = get_client()
     if client is None:
         return
-    client.flush()
+    try:
+        client.flush()
+    except Exception:
+        logger.exception("Langfuse flush failed")
 
 
 def shutdown_tracing() -> None:
@@ -59,4 +75,7 @@ def shutdown_tracing() -> None:
         return
     client = _client
     _client = None
-    client.shutdown()
+    try:
+        client.shutdown()
+    except Exception:
+        logger.exception("Langfuse shutdown failed")
