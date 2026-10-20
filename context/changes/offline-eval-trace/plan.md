@@ -158,6 +158,7 @@ Autorka (i CI) odpalają dataset ≥10 z trzema scorami bez sieci i bez Langfuse
 
 **Kontrakt**:
 - Scorery must (0/1): `cited_and_hits`, `grounding` (via `has_ungrounded_identifiers` / post-service kind), `search_used` (CallLog).
+  Semantyka CallLog: nazwa spanu jest zapisywana przy **wejściu** (`with_span`), nie przy udanym wyjściu — `search_used` = „hybrid search był aktywowany”, nie „search zakończył się sukcesem”.
 - CLI: `--dataset`, `--mode mock|live` (default mock), `--concurrency` (default 2), `--yes`, `--db`, `--seed-dir` / spójne z index.
 - Mock: `MockCompleter` (+ ewentualnie prose per case), `MockEmbedder`, zaindeksowany tmp/fixture db.
 - Wyjście: per-item + aggregate; exit ≠ 0 gdy must scorers poniżej progu (ustal próg 100% must na MVP, chyba że dataset ma oznaczone skip — unikaj skip w MVP).
@@ -294,13 +295,13 @@ Brak migracji schematu retrieval/HITL. Nowe artefakty: opcjonalna paczka langfus
 
 #### Automated
 
-- [x] 2.1 Test CallLog po answer_question (search vs early empty)
-- [x] 2.2 pytest zielone; web nie importuje retrieval
-- [x] 2.3 Brak regresji MockCompleter cited/refuse
+- [x] 2.1 Test CallLog po answer_question (search vs early empty) — d5a3585
+- [x] 2.2 pytest zielone; web nie importuje retrieval — d5a3585
+- [x] 2.3 Brak regresji MockCompleter cited/refuse — d5a3585
 
 #### Manual
 
-- [x] 2.4 Langfuse: tree ask z dziećmi search/complete (gdy wołane)
+- [x] 2.4 Langfuse: tree ask z dziećmi search/complete (gdy wołane) — d5a3585
 
 ### Phase 3: Offline eval MVP (mock)
 

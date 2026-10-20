@@ -91,8 +91,10 @@ def with_span(
 ) -> Iterator[Any | None]:
     """Child observation under the current trace.
 
-    Always records ``name`` on an active CallLog (even when Langfuse is
-    inactive). Langfuse observation is no-op without keys / package.
+    Always records ``name`` on an active CallLog at enter (even when Langfuse
+    is inactive), including if the body later raises. Scorer ``search_used``
+    therefore means "span was entered", not "completed successfully".
+    Langfuse observation is no-op without keys / package.
 
     Use specific observation types when known (``retriever``, ``generation``,
     ``embedding``) instead of a generic ``span`` — see Langfuse observation types.
