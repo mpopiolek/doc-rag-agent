@@ -5,8 +5,14 @@ from pathlib import Path
 
 import pytest
 
-from ai_portfolio.eval.cases import DatasetError, load_cases, validate_cases
-from ai_portfolio.eval.cases import Case, Expect
+from ai_portfolio.eval.cases import (
+    Case,
+    DatasetError,
+    Expect,
+    cases_for_mode,
+    load_cases,
+    validate_cases,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATASET = PROJECT_ROOT / "evals" / "cited-answer.cases.json"
@@ -16,6 +22,12 @@ def test_project_dataset_loads_and_validates() -> None:
     cases = load_cases(DATASET)
     assert 10 <= len(cases) <= 20
     assert all(case.question for case in cases)
+    ungrounded = next(c for c in cases if c.id == "cite-skier-ungrounded")
+    assert ungrounded.mock_only is True
+    live = cases_for_mode(cases, "live")
+    assert all(not c.mock_only for c in live)
+    assert len(live) == len(cases) - 1
+    assert len(cases_for_mode(cases, "mock")) == len(cases)
 
 
 def test_validate_rejects_too_few() -> None:

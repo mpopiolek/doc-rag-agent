@@ -25,6 +25,7 @@ class Case:
     question: str
     expect: Expect
     mock_prose: str | None = None
+    mock_only: bool = False
 
 
 class DatasetError(ValueError):
@@ -72,11 +73,15 @@ def _parse_case(raw: Any, index: int) -> Case:
     mock_prose = obj.get("mock_prose")
     if mock_prose is not None and not isinstance(mock_prose, str):
         raise DatasetError(f"case {case_id}: mock_prose must be a string when set")
+    mock_only = obj.get("mock_only", False)
+    if not isinstance(mock_only, bool):
+        raise DatasetError(f"case {case_id}: mock_only must be a bool when set")
     return Case(
         id=case_id.strip(),
         question=question.strip(),
         expect=_parse_expect(expect_raw, case_id),
         mock_prose=mock_prose,
+        mock_only=mock_only,
     )
 
 
@@ -108,3 +113,10 @@ def validate_cases(cases: list[Case]) -> None:
     ids = [case.id for case in cases]
     if len(set(ids)) != len(ids):
         raise DatasetError("dataset case ids must be unique")
+
+
+def cases_for_mode(cases: list[Case], mode: str) -> list[Case]:
+    """Drop mock-only cases when running live (they rely on mock_prose)."""
+    if mode == "mock":
+        return list(cases)
+    return [case for case in cases if not case.mock_only]

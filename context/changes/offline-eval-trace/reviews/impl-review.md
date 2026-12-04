@@ -76,7 +76,7 @@
 - **Location**: N/A (Progress 2.4, 4.3, 4.4); change.md Notes
 - **Detail**: Progress `[x]` dla 2.4 / 4.3 / 4.4. Diff i testy potwierdzają CallLog/span names; mock eval i CLI --help przeszły w tym przeglądzie. Notes mają follow-up dla 2.4 (screenshot przy LANGFUSE_*). Brak w-repo dowodu dla UI tree / live run (4.3/4.4).
 - **Fix**: Przy kolejnym runie z kluczami / live dołączyć krótką notatkę lub screenshot do Notes (domknąć follow-up 2.4 + analogicznie 4.3/4.4).
-- **Decision**: FIXED (Notes follow-up strengthened; live UI still pending keys)
+- **Decision**: FIXED (Langfuse UI + live eval 2026-12-04; live 13/14 — cite-skier-ungrounded mock-only)
 
 ### F5 — Pełne `prose` w output root spanu `ask`
 

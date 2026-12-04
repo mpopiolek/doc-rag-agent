@@ -84,6 +84,7 @@
     "id": "cite-skier-ungrounded",
     "question": "Jak po przyjęciu zmienić status skierowania w systemie?",
     "mock_prose": "Kliknij ADM.FAKE.FIELD i zapisz bez sprawdzania procedury.",
+    "mock_only": true,
     "expect": {
       "kind": "empty",
       "require_search": true,

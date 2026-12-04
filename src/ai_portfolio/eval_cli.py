@@ -5,7 +5,7 @@ import os
 import sys
 from pathlib import Path
 
-from ai_portfolio.eval.cases import DatasetError, load_cases
+from ai_portfolio.eval.cases import DatasetError, cases_for_mode, load_cases
 from ai_portfolio.eval.dataset_sync import DatasetSyncError, sync_cases_to_langfuse
 from ai_portfolio.eval.runner import (
     DEFAULT_CONCURRENCY,
@@ -83,6 +83,11 @@ def main(argv: list[str] | None = None) -> int:
         cases = load_cases(args.dataset)
     except DatasetError as exc:
         print(f"dataset error: {exc}", file=sys.stderr)
+        return 2
+
+    cases = cases_for_mode(cases, args.mode)
+    if not cases:
+        print("no cases left after mode filter", file=sys.stderr)
         return 2
 
     if args.mode == "live":
