@@ -319,11 +319,11 @@ Brak migracji schematu retrieval/HITL. Nowe artefakty: opcjonalna paczka langfus
 
 #### Automated
 
-- [x] 4.1 pytest zielone po live/docs
-- [x] 4.2 CLI --help pokazuje mock|live, --yes, opcjonalnie --sync-langfuse
+- [x] 4.1 pytest zielone po live/docs — ba54705
+- [x] 4.2 CLI --help pokazuje mock|live, --yes, opcjonalnie --sync-langfuse — ba54705
 
 #### Manual
 
-- [x] 4.3 Jeden przebieg --mode live z confirm daje czytelny raport
-- [x] 4.4 Z kluczami: ślad widoczny w Langfuse (eval lub /ask)
-- [x] 4.5 README wystarcza do odtworzenia mock eval + śladu
+- [x] 4.3 Jeden przebieg --mode live z confirm daje czytelny raport — ba54705
+- [x] 4.4 Z kluczami: ślad widoczny w Langfuse (eval lub /ask) — ba54705
+- [x] 4.5 README wystarcza do odtworzenia mock eval + śladu — ba54705
