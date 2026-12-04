@@ -307,23 +307,23 @@ Brak migracji schematu retrieval/HITL. Nowe artefakty: opcjonalna paczka langfus
 
 #### Automated
 
-- [x] 3.1 Dataset 10–20 cases przechodzi walidację
-- [x] 3.2 ai-portfolio-eval --mode mock --yes kończy się 0
-- [x] 3.3 pytest w tym tests/eval zielone
+- [x] 3.1 Dataset 10–20 cases przechodzi walidację — 09bb070
+- [x] 3.2 ai-portfolio-eval --mode mock --yes kończy się 0 — 09bb070
+- [x] 3.3 pytest w tym tests/eval zielone — 09bb070
 
 #### Manual
 
-- [x] 3.4 Raport terminala czytelny dla cite / grounding / search-used
+- [x] 3.4 Raport terminala czytelny dla cite / grounding / search-used — 09bb070
 
 ### Phase 4: Live + dokumentacja (+ opcjonalny sync)
 
 #### Automated
 
-- [ ] 4.1 pytest zielone po live/docs
-- [ ] 4.2 CLI --help pokazuje mock|live, --yes, opcjonalnie --sync-langfuse
+- [x] 4.1 pytest zielone po live/docs
+- [x] 4.2 CLI --help pokazuje mock|live, --yes, opcjonalnie --sync-langfuse
 
 #### Manual
 
-- [ ] 4.3 Jeden przebieg --mode live z confirm daje czytelny raport
-- [ ] 4.4 Z kluczami: ślad widoczny w Langfuse (eval lub /ask)
-- [ ] 4.5 README wystarcza do odtworzenia mock eval + śladu
+- [x] 4.3 Jeden przebieg --mode live z confirm daje czytelny raport
+- [x] 4.4 Z kluczami: ślad widoczny w Langfuse (eval lub /ask)
+- [x] 4.5 README wystarcza do odtworzenia mock eval + śladu

@@ -48,8 +48,31 @@ Do karty z cytatami (embedding zapytania w `search` oraz Completer) ustaw `OPENR
 
 Domyślny access log uvicornu zapisuje pełny URL, w tym `?token=`. Na localhost to akceptowalne; jeśli zbierasz logi procesu, uruchom uvicorn z `--no-access-log`.
 
+## Offline eval (FR-010)
+
+Dataset wersjonowany: `evals/cited-answer.cases.json` (10–20 pytań: cytat + nonsense refuse). Trzy scorery deterministyczne: cite, grounding, search-used.
+
+Mock (bez sieci, CI):
+
+```powershell
+uv run ai-portfolio-eval --mode mock --yes
+```
+
+```bash
+uv run ai-portfolio-eval --mode mock --yes
+```
+
+Live (płatne Completer/Embedder; wymaga indeksu zbudowanego **bez** `--mock-embedder`, potwierdzenia kosztów albo `--yes`):
+
+```powershell
+uv run python -m ai_portfolio.index
+uv run ai-portfolio-eval --mode live
+```
+
+Opcjonalnie `--sync-langfuse` upsertuje cases do datasetu Langfuse (nie blokuje MVP). To PoC portfolio, nie kompletny system jakości szpitalnej.
+
 ## Ślad żądania (Langfuse, opcjonalnie)
 
-Bez `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` aplikacja działa jak dotychczas (ślad jest no-op). Z kluczami każde niepuste `POST /ask` tworzy w Langfuse trace o nazwie `ask` (input = pytanie; output = kind / prose / hit_count). Paczka jest opcjonalna: `uv sync --extra observability` (albo `uv sync --group observability`; `langfuse>=4.15.2`). Opcjonalnie `LANGFUSE_BASE_URL` (domyślnie chmura Langfuse) oraz `LANGFUSE_TRACING_ENVIRONMENT` (np. `development`), żeby lokalne ślady nie mieszały się z produkcją.
+Bez `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` aplikacja działa jak dotychczas (ślad jest no-op). Z kluczami każde niepuste `POST /ask` tworzy w Langfuse tree: trace `ask` → spany `search_fts.gate` / `search` / `complete` (gdy wołane). Eval (`ai-portfolio-eval`) tworzy osobne trace’e `eval.case`. Treść pytania i odpowiedzi wychodzi wtedy poza localhost (do Langfuse Cloud albo `LANGFUSE_BASE_URL`) — świadomy egress na potrzeby screenshotu FR-011 / PoC, nie produkcyjny HIS. Paczka jest opcjonalna: `uv sync --extra observability` (`langfuse>=4.15.2`). Opcjonalnie `LANGFUSE_BASE_URL` (domyślnie chmura Langfuse) oraz `LANGFUSE_TRACING_ENVIRONMENT` (np. `development`), żeby lokalne ślady nie mieszały się z produkcją.
 
-Dlaczego Langfuse: screenshot śladu pod FR-011 / CV; bez kluczy CI i lokalny PoC nie wymagają sieci. Completer idzie przez surowy HTTP (OpenRouter), więc instrumentacja jest ręczna (nie drop-in OpenAI SDK) — child spany `search` / `complete` wchodzą w kolejnej fazie.
+Dlaczego Langfuse: screenshot śladu pod FR-011 / CV; bez kluczy CI i lokalny PoC nie wymagają sieci. Completer idzie przez surowy HTTP (OpenRouter), więc instrumentacja jest ręczna (nie drop-in OpenAI SDK).

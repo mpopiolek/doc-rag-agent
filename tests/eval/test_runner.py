@@ -26,9 +26,18 @@ def test_cli_mock_yes_exits_zero() -> None:
     assert main(["--mode", "mock", "--yes"]) == 0
 
 
-def test_cli_requires_yes() -> None:
-    assert main(["--mode", "mock"]) == 2
+def test_cli_mock_without_yes_still_runs() -> None:
+    assert main(["--mode", "mock"]) == 0
 
 
-def test_cli_live_not_ready() -> None:
+def test_cli_live_without_api_key_exits_2(monkeypatch) -> None:
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     assert main(["--mode", "live", "--yes"]) == 2
+
+
+def test_cli_live_without_index_exits_2(tmp_path: Path, monkeypatch) -> None:
+    missing = tmp_path / "no-such.db"
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test-not-used")
+    monkeypatch.delenv("AI_PORTFOLIO_DB", raising=False)
+    assert main(["--mode", "live", "--yes", "--db", str(missing)]) == 2

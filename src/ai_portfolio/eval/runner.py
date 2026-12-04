@@ -5,18 +5,27 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 
-from ai_portfolio.cited_answer import MockCompleter, answer_question
+from ai_portfolio.cited_answer import MockCompleter, OpenAICompleter, answer_question
+from ai_portfolio.cited_answer.completer import Completer
 from ai_portfolio.cited_answer.models import AnswerResult
 from ai_portfolio.eval.cases import Case
 from ai_portfolio.eval.scorers import score_case
 from ai_portfolio.retrieval.db import init_db
-from ai_portfolio.retrieval.embeddings import MockEmbedder
+from ai_portfolio.retrieval.embeddings import Embedder, MockEmbedder, OpenAIEmbedder
 from ai_portfolio.retrieval.indexer import index_seed
-from ai_portfolio.tracing import begin_call_log, clear_call_log, flush, get_call_log
+from ai_portfolio.tracing import (
+    begin_call_log,
+    clear_call_log,
+    flush,
+    get_call_log,
+    with_trace,
+)
 
 DEFAULT_CONCURRENCY = 2
 SCORER_NAMES = ("cited_and_hits", "grounding", "search_used")
+EvalMode = Literal["mock", "live"]
 
 
 @dataclass(frozen=True)
@@ -69,18 +78,40 @@ def build_mock_index(seed_dir: str | Path, db_path: str | Path | None = None) ->
     return path
 
 
-def _run_one_case(case: Case, *, db_path: Path) -> ItemReport:
+def _run_one_case(
+    case: Case,
+    *,
+    db_path: Path,
+    mode: EvalMode,
+    completer: Completer | None,
+    embedder: Embedder | None,
+) -> ItemReport:
     begin_call_log()
     try:
-        prose = case.mock_prose
-        completer = MockCompleter(prose=prose) if prose is not None else MockCompleter()
-        try:
-            result = answer_question(
-                case.question,
-                completer=completer,
-                embedder=MockEmbedder(),
-                db_path=db_path,
+        if mode == "mock":
+            prose = case.mock_prose
+            active_completer: Completer = (
+                MockCompleter(prose=prose) if prose is not None else MockCompleter()
             )
+            active_embedder: Embedder = MockEmbedder()
+        else:
+            if completer is None or embedder is None:
+                raise RuntimeError("live mode requires completer and embedder")
+            active_completer = completer
+            active_embedder = embedder
+        try:
+            with with_trace(
+                name="eval.case",
+                input={"id": case.id, "question": case.question},
+                metadata={"mode": mode},
+                tags=["eval", mode],
+            ):
+                result = answer_question(
+                    case.question,
+                    completer=active_completer,
+                    embedder=active_embedder,
+                    db_path=db_path,
+                )
         except Exception as exc:  # noqa: BLE001 — surface per-case failure in report
             return ItemReport(
                 case_id=case.id,
@@ -111,20 +142,36 @@ def run_eval(
     *,
     db_path: Path,
     concurrency: int = DEFAULT_CONCURRENCY,
-    mode: str = "mock",
+    mode: EvalMode = "mock",
+    completer: Completer | None = None,
+    embedder: Embedder | None = None,
 ) -> EvalReport:
     """Run cases concurrently; CallLog is owned inside each worker."""
-    if mode != "mock":
-        raise ValueError(f"unsupported mode for this phase: {mode!r} (use mock)")
+    if mode not in ("mock", "live"):
+        raise ValueError(f"unsupported mode: {mode!r}")
     if concurrency < 1:
         raise ValueError("concurrency must be >= 1")
+    if mode == "live":
+        active_completer = completer or OpenAICompleter()
+        active_embedder = embedder or OpenAIEmbedder()
+    else:
+        active_completer = completer
+        active_embedder = embedder
 
     report = EvalReport(mode=mode)
     workers = min(concurrency, len(cases)) or 1
     try:
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futures = {
-                pool.submit(_run_one_case, case, db_path=db_path): case.id for case in cases
+                pool.submit(
+                    _run_one_case,
+                    case,
+                    db_path=db_path,
+                    mode=mode,
+                    completer=active_completer,
+                    embedder=active_embedder,
+                ): case.id
+                for case in cases
             }
             by_id: dict[str, ItemReport] = {}
             for future in as_completed(futures):
@@ -163,10 +210,10 @@ def format_report(report: EvalReport) -> str:
     return "\n".join(lines)
 
 
-# Re-export for type checkers / tests that poke at AnswerResult via runner.
 __all__ = [
     "AnswerResult",
     "DEFAULT_CONCURRENCY",
+    "EvalMode",
     "EvalReport",
     "ItemReport",
     "SCORER_NAMES",
