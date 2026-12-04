@@ -1,9 +1,9 @@
 ---
 change_id: offline-eval-trace
 title: Offline eval trace
-status: impl_reviewed
+status: implementing
 created: 2026-09-09
-updated: 2026-10-20
+updated: 2026-12-04
 archived_at: null
 ---
 

@@ -307,13 +307,13 @@ Brak migracji schematu retrieval/HITL. Nowe artefakty: opcjonalna paczka langfus
 
 #### Automated
 
-- [ ] 3.1 Dataset 10–20 cases przechodzi walidację
-- [ ] 3.2 ai-portfolio-eval --mode mock --yes kończy się 0
-- [ ] 3.3 pytest w tym tests/eval zielone
+- [x] 3.1 Dataset 10–20 cases przechodzi walidację
+- [x] 3.2 ai-portfolio-eval --mode mock --yes kończy się 0
+- [x] 3.3 pytest w tym tests/eval zielone
 
 #### Manual
 
-- [ ] 3.4 Raport terminala czytelny dla cite / grounding / search-used
+- [x] 3.4 Raport terminala czytelny dla cite / grounding / search-used
 
 ### Phase 4: Live + dokumentacja (+ opcjonalny sync)
 

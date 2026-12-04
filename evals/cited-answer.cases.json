@@ -1,0 +1,117 @@
+[
+  {
+    "id": "cite-skier-prd",
+    "question": "Gdzie w systemie ustawiam status skierowania po przyjęciu pacjenta?",
+    "expect": {
+      "kind": "cited",
+      "must_cite_source": "procedura-status-skierowania.md",
+      "require_search": true,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "cite-skier-field",
+    "question": "W jakim polu ADM zmieniam status skierowania po przyjęciu?",
+    "expect": {
+      "kind": "cited",
+      "must_cite_source": "procedura-status-skierowania.md",
+      "require_search": true,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "cite-skier-path",
+    "question": "Jaka jest ścieżka Przyjęcie Skierowania Status po przyjęciu?",
+    "expect": {
+      "kind": "cited",
+      "must_cite_source": "procedura-status-skierowania.md",
+      "require_search": true,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "cite-hl7-error",
+    "question": "Co robić przy komunikacie HL7 o odrzuceniu wyniku laboratoryjnego?",
+    "expect": {
+      "kind": "cited",
+      "must_cite_source": "procedura-komunikat-hl7.md",
+      "require_search": true,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "cite-hl7-journal",
+    "question": "Gdzie otworzyć Dziennik integracji dla komunikatu wyniku HL7?",
+    "expect": {
+      "kind": "cited",
+      "must_cite_source": "procedura-komunikat-hl7.md",
+      "require_search": true,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "cite-zgoda-module",
+    "question": "Gdzie w module Dokumentacja zaznacza się zgodę świadomą na badanie?",
+    "expect": {
+      "kind": "cited",
+      "must_cite_source": "procedura-zgoda-swiadoma.md",
+      "require_search": true,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "cite-zgoda-missing",
+    "question": "Co robi analityk HIS gdy brakuje zgody świadomej przed badaniem?",
+    "expect": {
+      "kind": "cited",
+      "must_cite_source": "procedura-zgoda-swiadoma.md",
+      "require_search": true,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "refuse-xyzzy",
+    "question": "xyzzyplughxyzzy",
+    "expect": {
+      "kind": "empty",
+      "require_search": false,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "refuse-banana",
+    "question": "qzxmwpv 99999 banana-kangaroo-unique",
+    "expect": {
+      "kind": "empty",
+      "require_search": false,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "refuse-keyboard",
+    "question": "asdfghjkl qwertyuiop zxcvbnm",
+    "expect": {
+      "kind": "empty",
+      "require_search": false,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "refuse-foobar",
+    "question": "foobar bazqux 77777 nomatchtoken",
+    "expect": {
+      "kind": "empty",
+      "require_search": false,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "refuse-gibberish",
+    "question": "zzqqmmwwppllkjhgfdsa98765",
+    "expect": {
+      "kind": "empty",
+      "require_search": false,
+      "require_grounded": true
+    }
+  }
+]
