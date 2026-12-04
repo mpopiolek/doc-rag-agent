@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 from typing import Any
 
 logger = logging.getLogger(__name__)
 
 _client: Any | None = None
 _import_failed = False
+_client_lock = threading.Lock()
 
 
 def _env_value(name: str) -> str:
@@ -24,26 +26,29 @@ def _keys_present() -> bool:
 def is_tracing_active() -> bool:
     """True when Langfuse keys are set and the optional package imports."""
     global _client, _import_failed
-    if _import_failed or not _keys_present():
+    if not _keys_present():
         return False
-    if _client is not None:
-        return True
-    try:
-        from langfuse import get_client as _get_langfuse_client
-    except ImportError:
-        try:
-            from langfuse import Langfuse as _get_langfuse_client
-        except ImportError:
-            _import_failed = True
+    with _client_lock:
+        if _import_failed:
             return False
-    try:
-        _client = _get_langfuse_client()
-    except Exception:
-        logger.exception("Langfuse client init failed; tracing disabled")
-        _import_failed = True
-        _client = None
-        return False
-    return True
+        if _client is not None:
+            return True
+        try:
+            from langfuse import get_client as _get_langfuse_client
+        except ImportError:
+            try:
+                from langfuse import Langfuse as _get_langfuse_client
+            except ImportError:
+                _import_failed = True
+                return False
+        try:
+            _client = _get_langfuse_client()
+        except Exception:
+            # Transient SDK/network failures: soft-fail this call, allow retry later.
+            logger.exception("Langfuse client init failed; tracing disabled for now")
+            _client = None
+            return False
+        return True
 
 
 def get_client() -> Any | None:
@@ -71,10 +76,11 @@ def flush() -> None:
 def shutdown_tracing() -> None:
     """Shut down the client and clear local state; no-op when inactive."""
     global _client
-    if _client is None:
-        return
-    client = _client
-    _client = None
+    with _client_lock:
+        if _client is None:
+            return
+        client = _client
+        _client = None
     try:
         client.shutdown()
     except Exception:

@@ -54,6 +54,12 @@ def sync_cases_to_langfuse(
     return synced
 
 
+def _looks_like_already_exists(exc: BaseException) -> bool:
+    text = str(exc).lower()
+    markers = ("already exists", "already exist", "duplicate", "conflict", "409")
+    return any(marker in text for marker in markers)
+
+
 def _ensure_dataset(client: Any, name: str) -> None:
     create = getattr(client, "create_dataset", None)
     if not callable(create):
@@ -61,8 +67,10 @@ def _ensure_dataset(client: Any, name: str) -> None:
     try:
         create(name=name)
     except Exception as exc:
-        # Dataset may already exist — continue to items.
-        logger.info("create_dataset(%s) note: %s", name, exc)
+        if _looks_like_already_exists(exc):
+            logger.info("create_dataset(%s) note: %s", name, exc)
+            return
+        raise DatasetSyncError(f"failed to create dataset {name}: {exc}") from exc
 
 
 def _create_item(
@@ -77,19 +85,22 @@ def _create_item(
     if not callable(create_item):
         raise DatasetSyncError("Langfuse client has no create_dataset_item()")
     try:
-        create_item(
-            dataset_name=dataset_name,
-            id=item_id,
-            input=input_payload,
-            expected_output=expected_output,
-        )
-    except TypeError:
-        # Older / alternate kw names
-        create_item(
-            dataset_name=dataset_name,
-            input=input_payload,
-            expected_output=expected_output,
-            metadata={"case_id": item_id},
-        )
+        try:
+            create_item(
+                dataset_name=dataset_name,
+                id=item_id,
+                input=input_payload,
+                expected_output=expected_output,
+            )
+        except TypeError:
+            # Older / alternate kw names — still must surface as DatasetSyncError.
+            create_item(
+                dataset_name=dataset_name,
+                input=input_payload,
+                expected_output=expected_output,
+                metadata={"case_id": item_id},
+            )
+    except DatasetSyncError:
+        raise
     except Exception as exc:
         raise DatasetSyncError(f"failed to sync item {item_id}: {exc}") from exc

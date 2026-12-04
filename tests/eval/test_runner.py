@@ -22,6 +22,18 @@ def test_mock_eval_passes_on_seed(tmp_path: Path) -> None:
     assert report.passed, text
 
 
+def test_build_mock_index_refuses_overwrite_without_force(tmp_path: Path) -> None:
+    target = tmp_path / "retrieval.db"
+    build_mock_index(SEED_DIR, target)
+    try:
+        build_mock_index(SEED_DIR, target)
+        raise AssertionError("expected ValueError on overwrite")
+    except ValueError as exc:
+        assert "force=True" in str(exc)
+    build_mock_index(SEED_DIR, target, force=True)
+    assert target.is_file()
+
+
 def test_cli_mock_yes_exits_zero() -> None:
     assert main(["--mode", "mock", "--yes"]) == 0
 

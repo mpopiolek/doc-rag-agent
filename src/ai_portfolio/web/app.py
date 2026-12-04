@@ -217,7 +217,7 @@ def create_app(
                         root.update(
                             output={
                                 "kind": result.kind,
-                                "prose": result.prose,
+                                "prose_len": len(result.prose),
                                 "hit_count": len(result.hits),
                             }
                         )

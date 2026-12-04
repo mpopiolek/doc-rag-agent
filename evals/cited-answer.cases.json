@@ -70,6 +70,27 @@
     }
   },
   {
+    "id": "cite-skier-grounded",
+    "question": "W którym polu ADM ustawiam status skierowania po przyjęciu?",
+    "mock_prose": "Status ustawiasz w polu ADM.PRZYJECIE.SKIER_STATUS na Przyjęcie -> Skierowania -> Status.",
+    "expect": {
+      "kind": "cited",
+      "must_cite_source": "procedura-status-skierowania.md",
+      "require_search": true,
+      "require_grounded": true
+    }
+  },
+  {
+    "id": "cite-skier-ungrounded",
+    "question": "Jak po przyjęciu zmienić status skierowania w systemie?",
+    "mock_prose": "Kliknij ADM.FAKE.FIELD i zapisz bez sprawdzania procedury.",
+    "expect": {
+      "kind": "empty",
+      "require_search": true,
+      "require_grounded": true
+    }
+  },
+  {
     "id": "refuse-xyzzy",
     "question": "xyzzyplughxyzzy",
     "expect": {

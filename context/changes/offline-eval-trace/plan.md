@@ -94,6 +94,8 @@ Langfuse da się zainicjować no-op; jedno pytanie przez `/ask` tworzy (przy klu
 
 **Addendum (impl-review F2):** W tej fazie naprawiono też double-submit formularza `question.html` (`hx-disabled-elt`, `hx-sync`, JS blokujący natywny POST / duplikaty historii), żeby jedno kliknięcie nie mnożyło sesji ani root trace `ask`. Poza oryginalną listą plików; zachowane jako część Fazy 1.
 
+**Addendum (impl-review full F1):** W zakresie change’a jest też tracked `.agents/skills/langfuse/` + wpis w `skills-lock.json` (dev/agent affordance przy instrumentacji Langfuse). Poza Changes Required Fazy 1–4; nie wpływa na runtime MVP.
+
 ---
 
 ## Faza 2: Spany bibliotekowe + CallLog

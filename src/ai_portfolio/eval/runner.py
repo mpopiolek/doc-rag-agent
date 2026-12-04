@@ -59,8 +59,18 @@ class EvalReport:
         return {name: totals[name] / n for name in SCORER_NAMES}
 
 
-def build_mock_index(seed_dir: str | Path, db_path: str | Path | None = None) -> Path:
-    """Index seed with MockEmbedder into db_path (or a temp file)."""
+def build_mock_index(
+    seed_dir: str | Path,
+    db_path: str | Path | None = None,
+    *,
+    force: bool = False,
+) -> Path:
+    """Index seed with MockEmbedder into db_path (or a temp file).
+
+    When ``db_path`` points at an existing file, refuse to delete it unless
+    ``force=True``. Temp paths created by this helper may always be replaced.
+    """
+    owns_temp = db_path is None
     if db_path is not None:
         path = Path(db_path)
     else:
@@ -69,6 +79,10 @@ def build_mock_index(seed_dir: str | Path, db_path: str | Path | None = None) ->
         path = Path(name)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
+        if not owns_temp and not force:
+            raise ValueError(
+                f"refusing to overwrite existing index at {path}; pass force=True"
+            )
         path.unlink()
     conn = init_db(path)
     try:

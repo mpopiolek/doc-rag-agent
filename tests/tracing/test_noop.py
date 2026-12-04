@@ -42,13 +42,16 @@ def test_noop_helpers_without_keys(monkeypatch) -> None:
     shutdown_tracing()
 
 
-def test_client_init_failure_disables_tracing(monkeypatch) -> None:
+def test_client_init_failure_soft_fails_without_sticky(monkeypatch) -> None:
     monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-test")
     monkeypatch.setenv("LANGFUSE_SECRET_KEY", "sk-test")
     init_mod._client = None
     init_mod._import_failed = False
 
+    calls = {"n": 0}
+
     def boom() -> Any:
+        calls["n"] += 1
         raise RuntimeError("langfuse init boom")
 
     import sys
@@ -59,7 +62,9 @@ def test_client_init_failure_disables_tracing(monkeypatch) -> None:
     monkeypatch.setitem(sys.modules, "langfuse", fake)
 
     assert init_mod.is_tracing_active() is False
-    assert init_mod._import_failed is True
+    assert init_mod._import_failed is False
+    assert init_mod.is_tracing_active() is False  # retry allowed
+    assert calls["n"] == 2
 
 
 def test_trace_start_failure_yields_none(monkeypatch) -> None:
