@@ -1,5 +1,7 @@
 # doc-rag-agent (ai-portfolio)
 
+**Polski** | [English](README.en.md)
+
 PoC na localhost: analityk HIS otwiera ekran pytania tylko z ważnym tokenem, zadaje pytanie i dostaje kartę z cytatem albo odmowę. To nie jest produkcja HIS — bez kont, ról i bez wdrożenia szpitalnego.
 
 ## Indeks korpusu seed
@@ -70,6 +72,8 @@ uv run ai-portfolio-eval --mode live
 ```
 
 Opcjonalnie `--sync-langfuse` upsertuje cases do datasetu Langfuse (nie blokuje MVP). To PoC portfolio, nie kompletny system jakości szpitalnej.
+
+Cases z `mock_only` (np. wymuszony ungrounded `mock_prose`) lecą tylko w mocku; live je pomija.
 
 ## Ślad żądania (Langfuse, opcjonalnie)
 
