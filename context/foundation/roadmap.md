@@ -3,7 +3,7 @@ project: doc-rag-agent
 version: 1
 status: draft
 created: 2026-08-24
-updated: 2026-09-10
+updated: 2026-12-04
 prd_version: 1
 main_goal: market-feedback
 top_blocker: skills
@@ -34,7 +34,7 @@ Analityk HIS musi pod presją dyżuru odpowiedzieć klinice z wiążącej proced
 | S-01 | first-cited-answer | zadać pytanie z dyżuru i zobaczyć kartę z 1-3 cytatami oraz otwarty fragment źródła | F-01, F-02 | US-01, FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008 | done |
 | S-02 | cite-or-refuse | dostać odmowę „nie wiem” zamiast rady, gdy nie ma cytatu z pliku | S-01 | FR-009 | done |
 | S-03 | hitl-note-flag | poprosić o notatkę albo flagę do przeglądu i zatwierdzić albo odrzucić akcję | S-01 | FR-012 | done |
-| S-04 | offline-eval-trace | uruchomić offline eval 10-20 pytań i zobaczyć ślad żądania ze spanami narzędzi | S-01 | FR-010, FR-011 | in-progress |
+| S-04 | offline-eval-trace | uruchomić offline eval 10-20 pytań i zobaczyć ślad żądania ze spanami narzędzi | S-01 | FR-010, FR-011 | done |
 
 ## Strumienie
 
@@ -134,7 +134,7 @@ Fundamenty poniżej zakładają, że te elementy są obecne i NIE tworzą ich po
 - **Blokady:** —
 - **Niewiadome:** —
 - **Ryzyko:** Ślad wchodzi tu, bo pierwsza sesja klikalna nie ma ekranu śladu; bez evalu zdanie o jakości retrieval nie ma dowodu. Nie buduje pełnej obserwowalności z wyprzedzeniem.
-- **Status:** in-progress
+- **Status:** done
 
 ## Przekazanie do backlogu
 
@@ -167,3 +167,4 @@ Fundamenty poniżej zakładają, że te elementy są obecne i NIE tworzą ich po
 - **S-01: użytkownik może z tokenem zobaczyć, że korpus seed jest gotowy (bez liczby dokumentów), wysłać jedno pytanie z dyżuru (przycisk albo pole + Enter), zobaczyć stan „Szukam w procedurach…”, dostać jedną kartę z 1-3 cytatami i krótką historią sesji, a po kliknięciu cytatu otworzyć panel z tym samym tekstem, podświetlonym akapitem i nagłówkiem pliku; nazwa pola lub ścieżka tylko wtedy, gdy jest w cytowanym fragmencie.** — Zarchiwizowano 2026-09-01 → `context/archive/2026-08-27-first-cited-answer/`. Lekcja: —.
 - **S-02: użytkownik może dostać odmowę („nie wiem”) zamiast rady, gdy nie ma cytatu z pliku.** — Zarchiwizowano 2026-09-06 → `context/archive/2026-09-04-cite-or-refuse/`. Lekcja: —.
 - **S-03: użytkownik może poprosić o zapis notatki albo flagę do przeglądu i zatwierdzić albo odrzucić tę akcję.** — Zarchiwizowano 2026-09-09 → `context/archive/2026-09-06-hitl-note-flag/`. Lekcja: —.
+- **S-04: autorka może uruchomić offline eval na 10-20 pytaniach (cytat obowiązkowy, brak zmyślonego faktu, użycie wyszukiwania zamiast zgadywania) i zobaczyć ślad żądania ze spanami narzędzi.** — Zarchiwizowano 2026-12-04 → `context/archive/2026-09-09-offline-eval-trace/`. Lekcja: —.
